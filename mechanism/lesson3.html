@@ -146,6 +146,33 @@ input[type=range]{width:100%;height:22px;accent-color:var(--cyan);cursor:pointer
 .blackout.show{opacity:1;visibility:visible}
 .blackout span{font-size:16px;letter-spacing:.3em;color:rgba(255,255,255,.3)}
 
+/* ---------- 随堂练习 ---------- */
+.lesson.quiz .body{grid-template-columns:1fr;top:132px}
+.lesson.quiz .screen{display:none}
+.lesson.quiz .left{padding-bottom:40px}
+.lesson.quiz .brief{font-size:18px;line-height:1.5}
+.lesson.quiz .controls{margin-top:10px}
+.lesson.quiz .answer{margin-top:10px;font-size:15px;padding:8px 12px}
+.qzlist{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;align-items:start}
+.qz{background:linear-gradient(155deg,rgba(120,160,220,.09),rgba(120,160,220,.02));
+  border:1px solid var(--soft);border-radius:12px;padding:9px 12px}
+.qz.done{border-color:rgba(126,231,135,.42)}
+.qz-head{display:flex;align-items:flex-start;gap:9px}
+.qz-n{flex:0 0 24px;height:24px;border-radius:50%;background:rgba(55,226,213,.14);
+  color:var(--cyan);font-size:13.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.qz.done .qz-n{background:rgba(126,231,135,.16);color:var(--green)}
+.qz.done .qz-opts{display:none}
+.qz.done .qz-exp{margin-top:5px}
+.qz-q{flex:1;font-size:16px;line-height:1.42;min-width:0}
+.qz-opts{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px;margin:7px 0 0 33px}
+button.qz-opt{padding:5px 8px;font-size:13.8px;border-radius:8px;text-align:center;line-height:1.32}
+button.qz-opt.right{border-color:var(--green);background:rgba(126,231,135,.10);color:var(--green)}
+button.qz-opt.wrong{border-color:var(--red);background:rgba(255,107,122,.10);color:var(--red)}
+button.qz-opt:disabled{opacity:.5;cursor:default}
+.qz-exp{display:none;margin:6px 0 0 33px;font-size:13.2px;line-height:1.5;color:var(--muted)}
+.qz.done .qz-exp{display:block}
+.qz-exp b{color:var(--green);font-weight:600}
+
 /* ---------- 分课时封面 ---------- */
 .cover-inner h1{font-size:94px}
 .cover-tag{margin-top:30px;font-size:27px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}
@@ -160,7 +187,7 @@ input[type=range]{width:100%;height:22px;accent-color:var(--cyan);cursor:pointer
       <div class="cover-inner">
         <h1>机械<br>与传动</h1>
         <div class="cover-tag">第 3 课 · 斜面与传动</div>
-        <div class="cover-sub">斜面 · 齿轮传动 · 链条传动 · 会换挡的自行车</div>
+        <div class="cover-sub">斜面 · 齿轮传动 · 链条传动 · 会换挡的自行车 · 随堂练习</div>
       </div>
       <div class="cover-photo"><canvas id="coverCv"></canvas></div>
     </section>
@@ -1787,39 +1814,140 @@ function bikeGearHTML(){
 function fb(s,cls){const e=$('fb');e.textContent=s||'';e.className='fb'+(cls?' '+cls:'');}
 
 const steps=[
- {k:'第 1 站 · 斜面',t:'斜面：坡陡好还是坡缓好？',
+ {k:'第 1 站 · 斜面',unit:'L3',t:'斜面：坡陡好还是坡缓好？',
   brief:'把重物推上斜面。<em>拖一拖 h</em>：坡陡一点还是缓一点更省力？',
   ctrls:'<div class="part"><b>斜面高度 h</b><span><input type="range" id="h" min="1" max="5" step="1" value="3"></span></div>'+
         '<div class="part q"><b>想想看</b><span>盘山公路为什么要一圈圈绕上去？</span></div>',
   ans:'<b>斜面越缓越省力</b>，但走的路更长：F = G × 高 ÷ 斜面长（不计摩擦）。盘山公路就是这样修的。',
   reset(){},draw(t){drawSlope(t);}},
- {k:'第 2 站 · 齿轮传动',t:'齿轮传动：齿数变了会怎样？',
+ {k:'第 2 站 · 齿轮传动',unit:'L3',t:'齿轮传动：齿数变了会怎样？',
   brief:'两个齿轮互相<b>咬合</b>。<em>拖一拖</em>：改变从动轮齿数，观察转速和转向有什么变化。',
   ctrls:'<div class="part"><b>从动轮齿数 z₂</b><span><input type="range" id="z2" min="8" max="32" step="2" value="24"></span></div>'+
         '<div class="part q"><b>观察</b><span>齿数越多，转得越慢还是越快？转向呢？</span></div>',
   ans:'两个齿轮<b>转向相反</b>；z₂ 越大，从动轮转得<b>越慢</b>。传动比 i = z₂ ÷ z₁，从动轮转速 n₂ = n₁ ÷ i。',
   reset(){},draw(t){drawGears(t);}},
- {k:'第 3 站 · 链条传动',t:'链条传动：和齿轮有什么不同？',
+ {k:'第 3 站 · 链条传动',unit:'L3',t:'链条传动：和齿轮有什么不同？',
   brief:'链条连接前后两个链轮。<em>拖一拖</em>：改变后链轮齿数，观察转向和转速。',
   ctrls:'<div class="part"><b>后链轮齿数 z₂</b><span><input type="range" id="zc2" min="8" max="24" step="2" value="16"></span></div>'+
         '<div class="part q"><b>对比</b><span>和齿轮相比，链条传动的转向一样吗？</span></div>',
   ans:'链条传动<b>转向相同</b>；i = z₂ ÷ z₁，后链轮齿数越少转得越快（费力换速度）。',
   reset(){},draw(t){drawChainDrive(t);}},
- {k:'第 4 站 · 综合应用',t:'一辆会换挡的自行车',
+ {k:'第 4 站 · 综合应用',unit:'L3',t:'一辆会换挡的自行车',
   brief:'换挡，就是换齿数比。<em>试试</em>：爬坡和平路，各选哪个飞轮？',
   ctrls:bikeGearHTML,
   ans:'爬坡选<b>大飞轮</b>（省力）；平路和竞速选<b>小飞轮</b>（更快但费力）。',
   reset(){S.zb2=18;},draw(t){drawBike(t);}}
 ];
 
+/* ========================= 随堂练习 ========================= */
+const QUIZ_DATA={
+L1:[
+ {q:'用撬棒撬起大石头时，撬棒绕着哪个点转动？',opts:['手握的位置','撬棒垫小石块的位置','石头顶上','撬棒的中点'],ans:1,
+  exp:'杠杆绕着转动的固定点叫支点，这里垫小石块的位置就是支点。',hint:'杠杆绕着转动的那个固定点叫什么？'},
+ {q:'杠杆的「力臂」指的是：',opts:['支点到力的作用点的距离','支点到力的作用线的垂直距离','杠杆的总长度','支点到杠杆中点的距离'],ans:1,
+  exp:'力臂是支点到力的作用线的垂直距离，不是支点到作用点的距离。',hint:'把力的作用线延长，再从支点向它作垂线。'},
+ {q:'杠杆平衡时，动力臂是阻力臂的 3 倍，阻力为 60 N，动力应为：',opts:['20 N','60 N','180 N','30 N'],ans:0,
+  exp:'由 F₁L₁ = F₂L₂ 得 F₁ = 60 N × L₂ ÷ 3L₂ = 20 N，动力臂越长越省力。',hint:'F₁L₁ = F₂L₂：动力臂是 3 倍，动力就是阻力的 1/3。'},
+ {q:'下列工具中，属于费力杠杆的是：',opts:['用船桨划船','用羊角锤拔钉子','用天平称质量','用撬棒撬石头'],ans:0,
+  exp:'船桨的动力臂比阻力臂短，费力但能省距离（桨叶划得更远）。',hint:'费力杠杆的动力臂比阻力臂短，找一找哪个工具的动力臂更短。'},
+ {q:'用扁担挑两筐货物，扁担在肩上平衡。肩膀离前筐更远，说明：',opts:['前筐更重','后筐更重','两筐一样重','无法判断'],ans:1,
+  exp:'离肩膀远的一侧力臂长，承受的力小，所以前筐轻、后筐重。',hint:'F₁L₁ = F₂L₂：力臂越长，对应的力越小。'},
+ {q:'用剪刀剪硬纸板，把纸板放在刀口靠近支点的位置，是为了：',opts:['减小阻力臂，更省力','增大动力臂，更省力','省距离','让刀口更锋利'],ans:0,
+  exp:'纸板离支点越近，阻力臂越短，用同样大的力更容易剪断。',hint:'支点在铆钉处，纸板越靠近支点，阻力臂越短。'}
+],
+L2:[
+ {q:'旗杆顶端的定滑轮把国旗升起 10 m，绳子自由端向下拉动的距离是：',opts:['5 m','10 m','20 m','2.5 m'],ans:1,
+  exp:'定滑轮不省力也不省距离，绳端移动的距离等于国旗上升的高度。',hint:'定滑轮既不省力，也不省距离。'},
+ {q:'定滑轮的主要作用是：',opts:['省一半的力','改变用力的方向','省距离','既省力又省距离'],ans:1,
+  exp:'定滑轮不省力（F = G），但能改变用力的方向：向下拉绳，物体向上走。',hint:'向下拉，物体却向上走 —— 它改变了什么？'},
+ {q:'用动滑轮把 80 N 的重物匀速提升 2 m（不计摩擦和滑轮重），拉力约为：',opts:['80 N','40 N','20 N','160 N'],ans:1,
+  exp:'动滑轮用两段绳承担物重，F = G ÷ 2 = 40 N，但绳端要移动 4 m。',hint:'动滑轮由 2 段绳承担物重。'},
+ {q:'用滑轮组提起 120 N 的重物，至少用 30 N 的拉力（不计摩擦和滑轮重），承担物重的绳子有：',opts:['2 段','3 段','4 段','6 段'],ans:2,
+  exp:'n = G ÷ F = 120 ÷ 30 = 4，有 4 段绳承重。',hint:'F = G ÷ n，n 就是承担物重的绳子段数。'},
+ {q:'用 3 段绳承重的滑轮组把重物提升 1 m，绳子自由端要移动：',opts:['1/3 m','1 m','2 m','3 m'],ans:3,
+  exp:'省力就要费距离：绳端移动距离 s = n × h = 3 × 1 m = 3 m。',hint:'省了多少倍的力，就要多移动多少倍的距离。'},
+ {q:'辘轳的轮半径 0.5 m、轴半径 0.1 m，轴上挂着 100 N 的水桶，轮上至少用力（不计摩擦）：',opts:['20 N','50 N','100 N','500 N'],ans:0,
+  exp:'F = 阻力 × 轴半径 ÷ 轮半径 = 100 × 0.1 ÷ 0.5 = 20 N，轮越大越省力。',hint:'F × 轮半径 = 阻力 × 轴半径，轮半径是轴半径的 5 倍。'}
+],
+L3:[
+ {q:'把同一重物沿不同斜面匀速推上去（不计摩擦），斜面越长：',opts:['越省力，但移动的距离越长','越费力，但越省距离','用力不变','越省力，也越省距离'],ans:0,
+  exp:'F = G × h ÷ L：斜面越长，推力越小，但要多走一段路 —— 省力不省距离。',hint:'F = G × 高 ÷ 斜面长：斜面长 L 变大，F 怎么变？'},
+ {q:'盘山公路修得弯弯曲曲，主要是为了：',opts:['缩短路程','减小坡度，上山更省力','让汽车跑得更快','省掉汽车的牵引力'],ans:1,
+  exp:'把陡坡变成长而缓的斜面，斜面越缓越省力。',hint:'盘山公路相当于一个很长的斜面。'},
+ {q:'沿斜面把 60 N 的物体推到高 2 m、长 6 m 的斜面顶端（不计摩擦），推力约为：',opts:['20 N','30 N','60 N','180 N'],ans:0,
+  exp:'F = G × h ÷ L = 60 × 2 ÷ 6 = 20 N，推力只有物重的 1/3。',hint:'F = G × 高 ÷ 斜面长。'},
+ {q:'主动齿轮 z₁ = 20 齿，从动齿轮 z₂ = 40 齿。主动轮转 1 圈，从动轮转：',opts:['2 圈','1 圈','半圈','不转'],ans:2,
+  exp:'i = z₂ ÷ z₁ = 2，n₂ = n₁ ÷ i = 0.5 圈，而且转向相反。',hint:'齿数多的轮转得慢：n₂ = n₁ × z₁ ÷ z₂。'},
+ {q:'关于齿轮传动和链条传动，说法正确的是：',opts:['两者都相同','齿轮相反、链条相同','两者都相反','齿轮相同、链条相反'],ans:1,
+  exp:'齿轮直接啮合，转向相反；链条把两个链轮连成一环，转向相同。',hint:'回忆第 10、11 站：一个反向，一个同向。'},
+ {q:'骑自行车爬坡时，链条应该挂到：',opts:['较大的飞轮上，传动比大，更省力','较小的飞轮上，传动比小，更省力','较大的飞轮上，蹬得更快','较小的飞轮上，既省力又慢'],ans:0,
+  exp:'飞轮越大，传动比 i = z₂ ÷ z₁ 越大，后轮转得慢但更省力，适合爬坡；平路再换小飞轮求速度。',hint:'飞轮越大，传动比越大，越省力，但后轮转得慢。'}
+]};
+function quizHTML(unit){
+  const qs=QUIZ_DATA[unit];
+  let s='<div class="qzlist">';
+  qs.forEach((it,i)=>{
+    s+='<div class="qz" data-q="'+i+'"><div class="qz-head"><span class="qz-n">'+(i+1)+'</span>'+
+       '<div class="qz-q">'+it.q+'</div></div><div class="qz-opts">';
+    it.opts.forEach((o,k)=>{
+      s+='<button class="qz-opt" data-act="qz" data-q="'+i+'" data-o="'+k+'">'+o+'</button>';
+    });
+    s+='</div><div class="qz-exp"></div></div>';
+  });
+  return s+'</div>';
+}
+function qzClick(b){
+  const pg=PAGES[cur];if(!pg||!pg.quiz)return;
+  const qs=QUIZ_DATA[pg.unit],qi=+b.dataset.q,oi=+b.dataset.o,it=qs[qi];
+  if(S.done[qi])return;
+  const card=b.closest('.qz');
+  if(oi===it.ans){
+    S.done[qi]=1;S.score++;
+    b.classList.add('right');card.classList.add('done');
+    card.querySelectorAll('.qz-opt').forEach(x=>{x.classList.remove('wrong');if(x!==b)x.disabled=true;});
+    card.querySelector('.qz-exp').innerHTML='<b>✓ 正确答案：'+it.opts[it.ans]+'</b>　'+it.exp;
+    fb(S.score===qs.length?'全部答对！'+S.score+' / '+qs.length+' · 真棒':'✓ 答对了 · 已答对 '+S.score+' / '+qs.length,S.score===qs.length?'good':'ok');
+  }else{
+    card.querySelectorAll('.qz-opt.wrong').forEach(x=>x.classList.remove('wrong'));
+    b.classList.add('wrong');
+    fb('第 '+(qi+1)+' 题再想一想：'+(it.hint||'回到前面的演示里找找线索。'),'bad');
+  }
+}
+const QUIZ=[
+ {k:'随堂练习 · 杠杆',unit:'L1',quiz:1,t:'随堂练习：杠杆',ctrls:()=>quizHTML('L1'),
+  brief:'学完杠杆，来做 6 道小题检验一下。<em>点选</em>你认为正确的选项，答对会给出解析。',
+  ans:'本课要点：杠杆平衡条件 <b>F₁L₁ = F₂L₂</b>；动力臂比阻力臂长 → 省力，短 → 费力，相等 → 等臂。',
+  reset(){S.done={};S.score=0;},draw(){}},
+ {k:'随堂练习 · 滑轮与轮轴',unit:'L2',quiz:1,t:'随堂练习：滑轮与轮轴',ctrls:()=>quizHTML('L2'),
+  brief:'定滑轮、动滑轮、滑轮组、轮轴，来做 6 道小题检验一下。<em>点选</em>你认为正确的选项。',
+  ans:'本课要点：定滑轮改方向不省力；动滑轮省一半力但费一倍距离；滑轮组 F = G ÷ n；轮轴 F = G × 轴半径 ÷ 轮半径。',
+  reset(){S.done={};S.score=0;},draw(){}},
+ {k:'随堂练习 · 斜面与传动',unit:'L3',quiz:1,t:'随堂练习：斜面与传动',ctrls:()=>quizHTML('L3'),
+  brief:'斜面、齿轮、链条、自行车换挡，来做 6 道小题检验一下。<em>点选</em>你认为正确的选项。',
+  ans:'本课要点：斜面越缓越省力（F = G × 高 ÷ 斜面长）；齿轮转向相反、链条转向相同，从动轮转速 n₂ = n₁ ÷ i；爬坡用大飞轮。',
+  reset(){S.done={};S.score=0;},draw(){}}
+];
+/* 页面顺序：每学完一个单元（4 站）紧接一组随堂练习 */
+const PAGES=[];
+(function(){
+  let lastU=null;
+  const pushQ=u=>{const q=QUIZ.find(x=>x.unit===u);if(q){q.scene=-1;PAGES.push(q);}};
+  steps.forEach((p,i)=>{
+    if(lastU&&p.unit!==lastU)pushQ(lastU);
+    p.scene=i;PAGES.push(p);lastU=p.unit;
+  });
+  if(lastU)pushQ(lastU);
+})();
+
 let cur=-1,S={},revealCount=0;
-const N=steps.length;
+const N=PAGES.length;
 /* 分步顺序：标题(问题) → 导语 → 控件 → 画面 → 结论(answer)。空控件/空结论自动跳过。
    结论在最后一步才出现，画布上的结论文字由 S.ansOn 控制，避免提前泄漏答案。 */
 function stepEls(){
   const scr=document.querySelector('#lesson .screen');
+  const qz=document.querySelector('#lesson').classList.contains('quiz');
   const arr=[document.querySelector('#lesson .head.step'),$('brief'),$('controls'),scr,$('answer')];
-  return arr.filter(e=>e&&!(e.id==='controls'&&!e.innerHTML.trim())&&!(e.id==='answer'&&!e.innerHTML.trim()));
+  return arr.filter(e=>e&&!(e.id==='controls'&&!e.innerHTML.trim())&&!(e.id==='answer'&&!e.innerHTML.trim())&&!(e===scr&&qz));
 }
 function resetReveal(){document.querySelectorAll('#lesson .step').forEach(e=>e.classList.remove('on'));revealCount=0;}
 function revealNext(){const els=stepEls();
@@ -1835,7 +1963,8 @@ function updateChrome(){
   const pager=$('pager');
   if(cur<0)pager.innerHTML='<b>封面</b>';
   else if(cur===N)pager.innerHTML='<b>结束</b>';
-  else pager.innerHTML='<b>'+steps[cur].k+'</b> · '+N+' 站';
+  else if(PAGES[cur].quiz)pager.innerHTML='<b>'+PAGES[cur].k+'</b>';
+  else pager.innerHTML='<b>'+PAGES[cur].k+'</b> · '+steps.length+' 站';
   $('bar').style.width=((cur+1)/(N+1)*100)+'%';
   const items=document.querySelectorAll('.toc-item');
   items.forEach((it,i)=>{
@@ -1850,10 +1979,11 @@ function go(i){
         end=document.querySelector('.slide.end');
   cover.classList.toggle('active',cur===-1);
   lesson.classList.toggle('active',cur>=0&&cur<N);
+  lesson.classList.toggle('quiz',cur>=0&&cur<N&&!!PAGES[cur].quiz);
   end.classList.toggle('active',cur===N);
   resetReveal();
   if(cur>=0&&cur<N){
-    const p=steps[cur];
+    const p=PAGES[cur];
     $('title').innerHTML=p.t;
     $('brief').innerHTML=p.brief;
     $('answer').innerHTML=p.ans||'';
@@ -1888,7 +2018,7 @@ function prev(){
 /* 目录 */
 function buildToc(){
   const toc=$('toc');let s='<div class="toc-item" data-go="-1"><span class="n">0</span><span class="t">封面</span></div>';
-  steps.forEach((p,i)=>{s+='<div class="toc-item" data-go="'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+p.t+'</span></div>';});
+  PAGES.forEach((p,i)=>{s+='<div class="toc-item" data-go="'+i+'"><span class="n">'+(p.quiz?'练':(i+1))+'</span><span class="t">'+p.t+'</span></div>';});
   s+='<div class="toc-item" data-go="'+N+'"><span class="n">★</span><span class="t">结束</span></div>';
   toc.innerHTML=s;
   toc.querySelectorAll('.toc-item').forEach(el=>{
@@ -1913,7 +2043,8 @@ overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.rem
 $('controls').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const act=b.dataset.act;
-  if(act==='hl'){S.hl=b.dataset.w;updateHlButtons();}
+  if(act==='qz'){qzClick(b);}
+  else if(act==='hl'){S.hl=b.dataset.w;updateHlButtons();}
   else if(act==='ans'){ansClick(b);}
   else if(act==='gear'){
     S.zb2=+b.dataset.z;updateGearButtons();
@@ -2012,7 +2143,8 @@ function loop(now){
   if(cur<0){
     renderCover(Tnow);
   }else if(cur<N){
-    const st=getScene(cur);
+    const pg=PAGES[cur];
+    const st=(pg&&pg.scene>=0)?getScene(pg.scene):null;
     if(st){
       st.update(Tnow,dt,S);
       renderer.render(st.scene,st.cam);
