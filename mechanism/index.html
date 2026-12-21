@@ -332,8 +332,11 @@ function ropeMat(rep){
   return m;
 }
 function emitMat(color,inten){
-  return new THREE.MeshStandardMaterial({color:new THREE.Color(color),emissive:new THREE.Color(color),
-    emissiveIntensity:inten==null?0.55:inten,metalness:0.25,roughness:0.35});
+  // 提高饱和度并压住亮度，避免自发光被色调映射洗成白色
+  const raw=new THREE.Color(color),hsl={};raw.getHSL(hsl);
+  const c=new THREE.Color().setHSL(hsl.h,Math.min(1,hsl.s*1.4+0.1),Math.min(0.58,hsl.l));
+  return new THREE.MeshStandardMaterial({color:c.clone().multiplyScalar(0.18),emissive:c,
+    emissiveIntensity:inten==null?0.9:inten,metalness:0.1,roughness:0.6});
 }
 
 /* ---------------- 灯光 / 舞台 ---------------- */
@@ -858,15 +861,24 @@ function retargetArrow(arrow,r,hl,hr){
   head.geometry=new THREE.ConeGeometry(hr,hl,20);
   arrow.userData.hl=hl;return arrow;
 }
-/* 竖直箭头重定位：x 处从 yBot 指向 yTop */
+/* 箭头重定位：从 A 指向 B（尾在 A，尖在 B），杆长按两段几何体重算 */
+function placeArrow3(arrow,ax,ay,az,bx,by,bz){
+  const sh=arrow.children[0],hd=arrow.children[1];
+  const A=V3(ax,ay,az),B=V3(bx,by,bz),d=B.clone().sub(A),len=d.length();
+  if(len<0.01)return;
+  d.normalize();
+  const hl=arrow.userData.hl,shaftLen=Math.max(0.01,len-hl);
+  sh.scale.set(1,shaftLen/8,1);
+  sh.position.copy(A).addScaledVector(d,shaftLen/2);
+  sh.quaternion.setFromUnitVectors(V3(0,1,0),d);
+  hd.position.copy(B).addScaledVector(d,-hl/2);
+  hd.quaternion.setFromUnitVectors(V3(0,1,0),d);
+  arrow.position.set(0,0,0);
+}
+/* 竖直箭头重定位：x 处从 yTop(尾) 指向 yBot(尖) */
 function placeVArrow(arrow,x,yTop,yBot,z){
   z=z||0;
-  const shaft=arrow.children[0],head=arrow.children[1];
-  const up=yTop>yBot,len=Math.abs(yTop-yBot),hl=arrow.userData.hl;
-  shaft.scale.y=Math.max(0.01,(len-hl)/8);
-  if(up){shaft.position.set(x,yBot+hl+(len-hl)/2,z);head.position.set(x,yBot+hl/2,z);head.rotation.x=0;}
-  else{shaft.position.set(x,yTop-hl-(len-hl)/2,z);head.position.set(x,yTop-hl/2,z);head.rotation.x=Math.PI;}
-  arrow.position.set(0,0,0);
+  placeArrow3(arrow,x,yTop,z,x,yBot,z);
 }
 
 /* ---------------- 第 1 站：认识机械（四件真实器械同台） ---------------- */
@@ -1067,8 +1079,8 @@ function buildS3(){
       const topR=aR[1]-2.2,cyR=topR-wR.userData.top;
       wR.position.set(aR[0],cyR,0);
       ropeR.userData.set([V3(aR[0],aR[1],0),V3(aR[0],topR+0.05,0)],false);
-      placeVArrow(arrowL,aL[0],cyL+R+10.5,cyL+R+2.4);
-      placeVArrow(arrowR,aR[0],cyR+R+10.5,cyR+R+2.4);
+      placeVArrow(arrowL,aL[0],aL[1]+15.2,aL[1]+1.5,3.9);
+      placeVArrow(arrowR,aR[0],aR[1]+15.2,aR[1]+1.5,3.9);
       label('40 N',aL[0],cyL,0,{col:COL.red,size:15,dx:-66,dy:4});
       label(F1+' N',aR[0],cyR,0,{col:COL.green,size:15,dx:66,dy:4});
       if(bal){stTxt='✓ 平衡了！';stCol=COL.green;}
@@ -1214,9 +1226,9 @@ function buildS6(){
       handle.position.set(Rg,hY,0);
       const crateY=cy-R-10.6;crate.position.set(0,crateY,0);
       crateRing.position.set(0,crateY+6+1.2,0);
-      placeVArrow(arrow,Rg+3.6,hY-0.4,hY-9.4);
+      placeVArrow(arrow,Rg+3.6,hY-9.4,hY-0.4);
       label('G = 100 N',0,crateY-0.5,7.8,{col:COL.red,size:15});
-      label('F = 50 N',Rg+3.6,hY-9.4,0,{col:COL.gold,size:15,dx:52,dy:4});
+      label('F = 50 N',Rg+3.6,hY-4.9,0,{col:COL.gold,size:15,dx:52,dy:4});
     },
     overlay(S){
       if(S.ansOn)ov2d('省一半力（F = G ÷ 2）· 方向没变：还是要向上拉',W/2,H-24,18,COL.cyan,'center',700);
@@ -1332,7 +1344,7 @@ function buildS7(){
         it.sh.rotation.z=sign*D*1.5/Rg;
       }
       const ax=hx+(hx<0?-4.0:4.0);
-      placeVArrow(arrow,ax,hY-0.2,hY-8.6,hz);
+      placeVArrow(arrow,ax,hY-8.6,hY-0.2,hz);
       if(showF)label('F = G ÷ '+n+' = '+fmt(100/n)+' N',ax,(hY-0.2+hY-8.6)/2,hz,{col:COL.gold,size:15,dx:hx<0?-16:16,dy:0,align:hx<0?'right':'left'});
     }
     return {g,upd};
@@ -1487,15 +1499,10 @@ function buildS9(){
   function setArrow(cx,cy){
     const a=parts.arrow;if(!a)return;
     const {d,n}=geo;
-    const tx=cx+d[0]*7.6+n[0]*3.2,ty=cy+d[1]*7.6+n[1]*3.2;
-    const bx=tx+d[0]*10.5,by=ty+d[1]*10.5;
-    const len=Math.hypot(d[0]*10.5,d[1]*10.5),hl=3.2;
-    const shaft=a.children[0],head=a.children[1];
-    const dir=V3(d[0],d[1],0);
-    shaft.position.set(tx+d[0]*(len-hl)/2,ty+d[1]*(len-hl)/2,0);
-    shaft.quaternion.setFromUnitVectors(V3(0,1,0),dir);shaft.scale.y=(len-hl)/8;
-    head.position.set(tx+d[0]*(len-hl/2),ty+d[1]*(len-hl/2),0);
-    head.quaternion.setFromUnitVectors(V3(0,1,0),dir);
+    // 箭头贴着木箱上表面、沿斜面向上（推力方向），从箱后延伸到箱前
+    const L=10.2;
+    const tx=cx-d[0]*4.4+n[0]*3.9,ty=cy-d[1]*4.4+n[1]*3.9;
+    placeArrow3(a,tx,ty,0,tx+d[0]*L,ty+d[1]*L,0);
   }
   return {
     scene:sc,cam:St.cam,
@@ -1566,8 +1573,8 @@ function buildS10(){
     }
     // 转向箭头（放在齿轮前方下方弧段，避开啮合区）
     const h1=g1.userData.ra+2.3,h2=gear.userData.ra+2.3;
-    arcArrow3(arrows,0,0,5.0,h1,-0.95,-2.30,0x37e2d5,{tube:0.42});
-    arcArrow3(arrows,x2,0,5.0,h2,-2.20,-0.85,0xff9f43,{tube:0.42});
+    arcArrow3(arrows,0,0,5.0,h1,-2.30,-0.95,0x37e2d5,{tube:0.42});
+    arcArrow3(arrows,x2,0,5.0,h2,-0.85,-2.20,0xff9f43,{tube:0.42});
   }
   return {
     scene:sc,cam:St.cam,
