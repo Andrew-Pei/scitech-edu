@@ -865,16 +865,10 @@ function buildS1(){
   gPul.add(rod(4.2,28.2,0,4.2,24.4,0,0.5,MAT.steelDark,10));
   const Rgs=shS.userData.Rg;
   const ropeS=makeRope(0.42,{rep:16});
-  ropeS.userData.set([
-    V3(4.2-Rgs,15.6,0),
-    ...segPts([4.2-Rgs,15.6,0],[4.2-Rgs,24.4,0],3),
-    ...arcPtsX(4.2,24.4,0,Rgs,Math.PI,0,12),
-    ...segPts([4.2+Rgs,24.4,0],[4.2+Rgs,17.4,0],3)
-  ],false);
   gPul.add(ropeS);
   const bucket=makeCrate(6.4,6.2,6.4);bucket.position.set(4.2-Rgs,12.4,0);gPul.add(bucket);
   const ringS=new THREE.Mesh(new THREE.TorusGeometry(1.1,0.36,8,20),MAT.brass);ringS.position.set(4.2+Rgs,16.7,0);gPul.add(ringS);
-  arrow3(gPul,4.2+Rgs,22.4,0,4.2+Rgs,18.2,0,0xffd166,{r:0.56,head:2.1,hr:1.4});
+  const arrowS=arrow3(gPul,4.2+Rgs,22.4,0,4.2+Rgs,18.2,0,0xffd166,{r:0.56,head:2.1,hr:1.4});
 
   /* 3 轮轴（辘轳）：木架 + 大木轮 + 小鼓轮卷绳提桶 */
   const gAx=new THREE.Group();gAx.position.set(-27,0,19);gAx.rotation.y=0.5;sc.add(gAx);
@@ -912,6 +906,20 @@ function buildS1(){
     scene:sc,cam:St.cam,
     update(t){
       barGrp.rotation.z=Math.sin(t*1.0)*0.035;
+      // 定滑轮：向下拉绳，木桶上升，滑轮随绳转动
+      const pS=(Math.sin(t*0.85+0.6)+1)/2,DS=pS*4.2;
+      const bt=12.4+DS,rY=16.7-DS;
+      bucket.position.set(4.2-Rgs,bt,0);
+      ringS.position.set(4.2+Rgs,rY,0);
+      ropeS.userData.set([
+        V3(4.2-Rgs,bt+3.1,0),
+        ...segPts([4.2-Rgs,bt+3.1,0],[4.2-Rgs,24.4,0],3),
+        ...arcPtsX(4.2,24.4,0,Rgs,Math.PI,0,12),
+        ...segPts([4.2+Rgs,24.4,0],[4.2+Rgs,rY+0.7,0],3)
+      ],false);
+      ropeS.userData.slide(DS*0.9);
+      shS.rotation.z=-DS/Rgs;
+      arrowS.position.y=-DS;
       // 轮轴往复转动，木桶随卷绳升降
       const th=Math.sin(t*0.7)*0.6;
       spin.rotation.z=th;
@@ -942,36 +950,49 @@ function buildS2(){
   const matL=MAT.woodLight.clone(),matR=MAT.woodLight.clone();
   matL.emissive=new THREE.Color(0x000000);matR.emissive=new THREE.Color(0x000000);
   const pivotY=21.6;
-  sc.add(rbox(27,2.6,5.4,0.55,matL,-13.5,pivotY,0));
-  sc.add(rbox(27,2.6,5.4,0.55,matR,13.5,pivotY,0));
+  const beam=new THREE.Group();beam.position.set(0,pivotY,0);sc.add(beam);
+  beam.add(rbox(27,2.6,5.4,0.55,matL,-13.5,0,0));
+  beam.add(rbox(27,2.6,5.4,0.55,matR,13.5,0,0));
   for(let x=-24;x<=24;x+=3){
     if(Math.abs(x)<2)continue;
-    const pin=cyl(0.28,0.28,5.9,MAT.steelDark,10);pin.rotation.x=Math.PI/2;pin.position.set(x,pivotY,0);sc.add(pin);
+    const pin=cyl(0.28,0.28,5.9,MAT.steelDark,10);pin.rotation.x=Math.PI/2;pin.position.set(x,0,0);beam.add(pin);
   }
-  const fulcPin=cyl(1.0,1.0,6.2,MAT.steel,18);fulcPin.rotation.x=Math.PI/2;fulcPin.position.set(0,pivotY,0);sc.add(fulcPin);
-  const wL=makeWeight(4.4,2.2,MAT.redPaint),wxL=-23;
-  wL.position.set(wxL,pivotY-1.4-4.2-wL.userData.top,0);sc.add(wL);
-  const ropeL=makeRope(0.42,{rep:6});ropeL.userData.set([V3(wxL,pivotY-1.4,0),V3(wxL,pivotY-1.4-4.2,0)],false);sc.add(ropeL);
-  arrow3(sc,23,44,0,23,pivotY+2.1,0,0x7ee787,{r:0.85,head:3.4,hr:2.1});
-  const glowL=rbox(25.5,0.35,5.7,0.1,emitMat(0xff9f43,0.9),-13.5,pivotY+1.38,0);glowL.visible=false;sc.add(glowL);
-  const glowR=rbox(25.5,0.35,5.7,0.1,emitMat(0x7ee787,0.9),13.5,pivotY+1.38,0);glowR.visible=false;sc.add(glowR);
+  const fulcPin=cyl(1.0,1.0,6.2,MAT.steel,18);fulcPin.rotation.x=Math.PI/2;beam.add(fulcPin);
+  const wL=makeWeight(4.4,2.2,MAT.redPaint);
+  wL.position.set(-23,pivotY-1.4-4.2-wL.userData.top,0);sc.add(wL);
+  const ropeL=makeRope(0.42,{rep:6});sc.add(ropeL);
+  const arrow=retargetArrow(arrow3(sc,23,44,0,23,pivotY+2.1,0,0x7ee787,{r:0.85,head:3.4,hr:2.1}),0.85,3.4,2.1);
+  const glowL=rbox(25.5,0.35,5.7,0.1,emitMat(0xff9f43,0.9),-13.5,1.38,0);glowL.visible=false;beam.add(glowL);
+  const glowR=rbox(25.5,0.35,5.7,0.1,emitMat(0x7ee787,0.9),13.5,1.38,0);glowR.visible=false;beam.add(glowR);
   const glowF=new THREE.Mesh(new THREE.TorusGeometry(1.9,0.3,10,30),emitMat(0x37e2d5,0.95));
-  glowF.position.set(0,pivotY,3.1);glowF.visible=false;sc.add(glowF);
+  glowF.position.set(0,0,3.1);glowF.visible=false;beam.add(glowF);
 
   return {
     scene:sc,cam:St.cam,
     update(t,dt,S){
       const hl=S.hl||'none';
+      // 杠杆绕支点小幅摆动；竖直悬挂的砝码和竖直向下的动力始终竖直
+      const th=Math.sin(t*1.05)*0.055;
+      beam.rotation.z=th;
+      const cos=Math.cos(th),sin=Math.sin(th);
+      const ax=-23*cos+1.4*sin,ay=pivotY-23*sin-1.4*cos;
+      const topY=ay-4.2;
+      wL.position.set(ax,topY-wL.userData.top,0);
+      ropeL.userData.set([V3(ax,ay,0),V3(ax,topY+0.05,0)],false);
+      const ex=23*cos-1.3*sin,ey=pivotY+23*sin+1.3*cos;
+      placeVArrow(arrow,ex,ey+20.5,ey+0.6,0);
       matL.emissive.setRGB(0,0,0);matR.emissive.setRGB(0,0,0);
       matL.emissiveIntensity=matR.emissiveIntensity=1;
       glowL.visible=hl==='armL';glowR.visible=hl==='armE';glowF.visible=hl==='fulcrum';
       if(hl==='armL'){matL.emissive.set(0xff9f43);matL.emissiveIntensity=0.4;}
       if(hl==='armE'){matR.emissive.set(0x7ee787);matR.emissiveIntensity=0.4;}
+      const laX=-13.5*cos-1.5*sin,laY=pivotY-13.5*sin+1.5*cos;
+      const eaX=13.5*cos-1.5*sin,eaY=pivotY+13.5*sin+1.5*cos;
       label('支点',0,9,4.5,{col:hl==='fulcrum'?COL.cyan:COL.muted,size:hl==='fulcrum'?18:15,dx:-58,dy:42,leader:hl==='fulcrum',leaderCol:COL.cyan});
-      label('阻力',wxL,pivotY-9.5-wL.userData.top,0,{col:hl==='load'?COL.red:COL.muted,size:hl==='load'?18:15,dx:-74,dy:26,leader:hl==='load',leaderCol:COL.red});
-      label('动力',23,37,0,{col:hl==='effort'?COL.green:COL.muted,size:hl==='effort'?18:15,dx:58,dy:-4,leader:hl==='effort',leaderCol:COL.green});
-      label('阻力臂',-13.5,pivotY+2.4,0,{col:hl==='armL'?COL.orange:COL.muted,size:hl==='armL'?18:15,dy:-18,leader:hl==='armL',leaderCol:COL.orange});
-      label('动力臂',13.5,pivotY+2.4,0,{col:hl==='armE'?COL.green:COL.muted,size:hl==='armE'?18:15,dy:-18,leader:hl==='armE',leaderCol:COL.green});
+      label('阻力',ax,topY-wL.userData.top,0,{col:hl==='load'?COL.red:COL.muted,size:hl==='load'?18:15,dx:-74,dy:26,leader:hl==='load',leaderCol:COL.red});
+      label('动力',ex,ey+12,0,{col:hl==='effort'?COL.green:COL.muted,size:hl==='effort'?18:15,dx:58,dy:-4,leader:hl==='effort',leaderCol:COL.green});
+      label('阻力臂',laX,laY,0,{col:hl==='armL'?COL.orange:COL.muted,size:hl==='armL'?18:15,dy:-18,leader:hl==='armL',leaderCol:COL.orange});
+      label('动力臂',eaX,eaY,0,{col:hl==='armE'?COL.green:COL.muted,size:hl==='armE'?18:15,dy:-18,leader:hl==='armE',leaderCol:COL.green});
     },
     overlay(S){
       if(S.ansOn)ov2d('力臂 = 支点到力的作用线的垂直距离（图中两力竖直，力臂正好落在杆上）',W/2,H-20,14,COL.muted,'center',500);
@@ -1006,7 +1027,8 @@ function buildS3(){
     update(t,dt,S){
       const F1=S.F1||40,L1=S.L1||2,F2=40,L2=2;
       const M1=F1*L1,M2=F2*L2;
-      const target=-clamp((M1-M2)*0.011,-0.22,0.22);
+      const bal=M2===M1;
+      const target=-clamp((M1-M2)*0.011,-0.22,0.22)+(bal?Math.sin(t*0.9)*0.016:0);
       curTilt+=(target-curTilt)*Math.min(1,dt*5);
       beamGrp.rotation.z=curTilt;
       const cos=Math.cos(curTilt),sin=Math.sin(curTilt);
@@ -1022,7 +1044,6 @@ function buildS3(){
       placeVArrow(arrowR,aR[0],cyR+R+10.5,cyR+R+2.4);
       label('40 N',aL[0],cyL,0,{col:COL.red,size:15,dx:-66,dy:4});
       label(F1+' N',aR[0],cyR,0,{col:COL.green,size:15,dx:66,dy:4});
-      const bal=Math.abs(M2-M1)<0.5;
       if(bal){stTxt='✓ 平衡了！';stCol=COL.green;}
       else if(M2>M1){stTxt='阻力 × 阻力臂 大 · 杠杆向左倾';stCol=COL.red;}
       else{stTxt='动力 × 动力臂 大 · 杠杆向右倾';stCol=COL.gold;}
@@ -1041,25 +1062,45 @@ function buildS4(){
   const St=studio([0,38,124],[0,14,0],{fov:34,shadow:90,keyX:40,keyY:150,keyZ:150});
   const sc=St.scene;
   const cols=[
-    {x:-25,fx:-4.6,t:'省力杠杆',sub:'动力臂 > 阻力臂',ex:'开瓶器 · 羊角锤',c:COL.cyan},
+    {x:-28,fx:-4.6,t:'省力杠杆',sub:'动力臂 > 阻力臂',ex:'开瓶器 · 羊角锤',c:COL.cyan},
     {x:0,  fx:0,   t:'等臂杠杆',sub:'动力臂 = 阻力臂',ex:'天平',           c:COL.blue},
-    {x:25, fx:4.6, t:'费力杠杆',sub:'动力臂 < 阻力臂',ex:'钓鱼竿 · 镊子 · 筷子',c:COL.gold}
+    {x:28, fx:4.6, t:'费力杠杆',sub:'动力臂 < 阻力臂',ex:'钓鱼竿 · 镊子 · 筷子',c:COL.gold}
   ];
-  cols.forEach(col=>{
+  const rigs=[];
+  cols.forEach((col,ci)=>{
     const g=new THREE.Group();g.position.set(col.x,0,0);g.rotation.y=0.1*(col.x/25);sc.add(g);
     const H=9;
     const wedge=prism([[-3.2,0],[3.2,0],[0,H]],7,MAT.woodDark);wedge.position.x=col.fx;g.add(wedge);
     g.add(rbox(2.2,0.7,7.3,0.25,MAT.steel,col.fx,H+0.35,0));
     const pY=H+0.35+1.15;
-    g.add(rbox(23,2.3,4.6,0.5,MAT.woodLight,0,pY,0));
-    const pin=cyl(0.65,0.65,5.1,MAT.steel,14);pin.rotation.x=Math.PI/2;pin.position.set(col.fx,pY,0);g.add(pin);
-    const w=makeWeight(2.9,1.5,MAT.redPaint),wx=-9.2;
-    w.position.set(wx,pY-1.15-2-w.userData.top,0);g.add(w);
-    const rp=makeRope(0.32,{rep:4});rp.userData.set([V3(wx,pY-1.15,0),V3(wx,pY-1.15-2.02,0)],false);g.add(rp);
-    arrow3(g,9.2,pY+12.0,0,9.2,pY+1.4,0,0x7ee787,{r:0.62,head:2.6,hr:1.6});
+    // 杠杆梁绕支点转动（坐标相对支点）
+    const bg=new THREE.Group();bg.position.set(col.fx,pY,0);g.add(bg);
+    bg.add(rbox(23,2.3,4.6,0.5,MAT.woodLight,-col.fx,0,0));
+    const pin=cyl(0.65,0.65,5.1,MAT.steel,14);pin.rotation.x=Math.PI/2;bg.add(pin);
+    // 相对支点的挂点（阻力）与施力点（动力）：力臂长短不同
+    const wx=-9.2-col.fx, ex=9.2-col.fx;
+    const w=makeWeight(2.9,1.5,MAT.redPaint);g.add(w);
+    const rp=makeRope(0.32,{rep:4});g.add(rp);
+    const arrow=retargetArrow(arrow3(g,0,0,0,0,1,0,0x7ee787,{r:0.62,head:2.6,hr:1.6}),0.62,2.6,1.6);
+    rigs.push({g,w,rp,arrow,bg,fx:col.fx,pY,wx,ex,ph:ci*1.25});
   });
   return {
-    scene:sc,cam:St.cam,update(){},
+    scene:sc,cam:St.cam,
+    update(t,dt,S){
+      for(const r of rigs){
+        const th=Math.sin(t*0.9+r.ph)*0.065;
+        r.bg.rotation.z=th;
+        const cos=Math.cos(th),sin=Math.sin(th);
+        // 阻力：秤砣竖直悬挂在杆端下方
+        const ax=r.fx+r.wx*cos+1.15*sin, ay=r.pY+r.wx*sin-1.15*cos;
+        const topY=ay-2.0;
+        r.w.position.set(ax,topY-r.w.userData.top,0);
+        r.rp.userData.set([V3(ax,ay,0),V3(ax,topY+0.05,0)],false);
+        // 动力：竖直向下作用在杆端上方
+        const ex=r.fx+r.ex*cos-1.15*sin, ey=r.pY+r.ex*sin+1.15*cos;
+        placeVArrow(r.arrow,ex,ey+11.4,ey+0.6,0);
+      }
+    },
     overlay(S){
       cols.forEach(col=>{
         const p=projPt(St.cam,col.x,34.5,0);
