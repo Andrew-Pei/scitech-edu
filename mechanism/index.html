@@ -84,15 +84,10 @@ input[type=range]{width:100%;height:22px;accent-color:var(--cyan);cursor:pointer
   overflow:hidden;background:#0d1628;box-shadow:0 18px 44px rgba(0,0,0,.45)}
 #cv{display:block;width:100%;height:auto;position:relative;z-index:1}
 /* ---------- 封面 ---------- */
-.cover-inner{position:absolute;left:96px;top:50%;transform:translateY(-50%);z-index:2;width:560px}
-.cover-inner h1{font-size:84px;font-weight:700;letter-spacing:.06em;line-height:1.18}
-.cover-sub{margin-top:28px;font-size:24px;letter-spacing:.14em;color:var(--cyan)}
-.cover-hint{margin-top:42px;font-size:16px;letter-spacing:.08em;color:var(--muted);display:flex;align-items:center;gap:8px}
-.cover-hint b{color:var(--cyan);font-weight:600}
-.cover-hint .k{border:1px solid var(--soft);border-radius:6px;padding:2px 7px;font-size:13px;color:var(--text);background:rgba(120,160,220,.06)}
-.cover-photo{position:absolute;right:64px;top:50%;transform:translateY(-50%);
-  width:560px;height:420px;border-radius:20px;overflow:hidden;z-index:1;
-  border:1px solid rgba(120,160,220,.22);box-shadow:0 30px 70px rgba(0,0,0,.55);background:#0a1425}
+.cover-inner{position:absolute;left:112px;top:50%;transform:translateY(-50%);z-index:2}
+.cover-inner h1{font-size:108px;font-weight:700;letter-spacing:.08em;line-height:1.16}
+.cover-photo{position:absolute;right:20px;top:50%;transform:translateY(-50%);
+  width:640px;height:480px;z-index:1;pointer-events:none}
 #coverCv{display:block;width:100%;height:100%}
 /* ---------- 结束页 ---------- */
 .end-inner{position:absolute;left:0;right:0;top:210px;text-align:center;z-index:2}
@@ -151,8 +146,6 @@ input[type=range]{width:100%;height:22px;accent-color:var(--cyan);cursor:pointer
     <section class="slide cover noanim active">
       <div class="cover-inner">
         <h1>机械<br>与传动</h1>
-        <div class="cover-sub">简单机械与传动 · 初一科技课</div>
-        <div class="cover-hint"><span class="k">→</span><span class="k">滚轮</span>翻页　·　点击开始　·　<span class="k">O</span> 目录　·　<span class="k">F</span> 全屏</div>
       </div>
       <div class="cover-photo"><canvas id="coverCv"></canvas></div>
     </section>
@@ -273,41 +266,79 @@ function fmt(v){return Number.isInteger(v)?String(v):String(+v.toFixed(2));}
 const coverCv=document.getElementById('coverCv'),coverCtx=coverCv.getContext('2d');
 const CW=560,CH=420,cDpr=Math.min(2,window.devicePixelRatio||1);
 coverCv.width=CW*cDpr; coverCv.height=CH*cDpr; coverCtx.setTransform(cDpr,0,0,cDpr,0,0);
+/* 标准渐开线齿轮：模数 m、齿数 z，压力角 20°，齿顶高 m、齿根高 1.25m */
+function invGear(g,cx,cy,rp,z,m,rot,pal){
+  const ra=rp+m,rf=rp-1.25*m,rb=rp*Math.cos(Math.PI/9);
+  const inv=a=>Math.tan(a)-a,invP=inv(Math.PI/9);
+  // 半径 r 处的半齿角：分度圆半齿厚 + 展角差，半径越往齿顶越窄
+  const half=r=>Math.PI/(2*z)+invP-inv(Math.acos(Math.min(1,rb/r)));
+  const r0=Math.max(rb,rf)+.01,t0=Math.sqrt((r0/rb)**2-1),t1=Math.sqrt((ra/rb)**2-1),S=6;
+  const solid=()=>{
+    g.beginPath();
+    for(let i=0;i<z;i++){
+      const c=rot+i*2*Math.PI/z,a0=c-half(rb),a1=c+half(rb);
+      if(i===0)g.moveTo(cx+rf*Math.cos(a0),cy+rf*Math.sin(a0));
+      g.lineTo(cx+r0*Math.cos(a0),cy+r0*Math.sin(a0));                        // 齿根过渡
+      for(let k=1;k<=S;k++){const t=t0+(t1-t0)*k/S,r=rb*Math.sqrt(1+t*t),a=c-half(r);
+        g.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}                        // 渐开线齿廓（左）
+      const ha=half(ra);
+      for(let k=1;k<=3;k++){const a=c-ha+2*ha*k/3;
+        g.lineTo(cx+ra*Math.cos(a),cy+ra*Math.sin(a));}                      // 齿顶圆弧
+      for(let k=S-1;k>=0;k--){const t=t0+(t1-t0)*k/S,r=rb*Math.sqrt(1+t*t),a=c+half(r);
+        g.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}                        // 渐开线齿廓（右）
+      g.lineTo(cx+rf*Math.cos(a1),cy+rf*Math.sin(a1));
+      if(i<z-1)g.arc(cx,cy,rf,a1,rot+(i+1)*2*Math.PI/z-half(rb),false);      // 齿根圆弧
+    }
+    g.closePath();
+  };
+  g.save();
+  const lg=g.createLinearGradient(cx-rp,cy-rp,cx+rp*.85,cy+rp*1.05);
+  lg.addColorStop(0,pal.hi);lg.addColorStop(.45,pal.mid);lg.addColorStop(1,pal.lo);
+  g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=20;g.shadowOffsetY=9;
+  solid();g.fillStyle=lg;g.fill();
+  g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0;
+  g.strokeStyle='rgba(4,9,18,.55)';g.lineWidth=1.2;solid();g.stroke();
+  // 腹板（凹下一层）+ 减重孔
+  const rWeb=rf-1.5*m,hub=rp*.27,bore=rp*.105;
+  g.beginPath();g.arc(cx,cy,rWeb,0,7);g.fillStyle='rgba(0,0,0,.15)';g.fill();
+  g.strokeStyle='rgba(0,0,0,.38)';g.lineWidth=1.3;g.stroke();
+  g.beginPath();g.arc(cx,cy,rWeb+1.4,0,7);g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=1;g.stroke();
+  const orbit=rp*.5,holeR=rp*.11;
+  if(orbit+holeR<=rWeb-2.5&&orbit-holeR>=hub+2.5){
+    for(let i=0;i<5;i++){
+      const a=rot+i*2*Math.PI/5,hx=cx+orbit*Math.cos(a),hy=cy+orbit*Math.sin(a);
+      g.beginPath();g.arc(hx,hy,holeR,0,7);g.fillStyle='#071021';g.fill();
+      g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1.2;g.stroke();
+      g.beginPath();g.arc(hx,hy,holeR-1.2,a+.4,a+2.2);g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=1;g.stroke();
+    }
+  }
+  // 轮毂 + 轴孔（带键槽）
+  const rg=g.createRadialGradient(cx-hub*.38,cy-hub*.42,hub*.08,cx,cy,hub);
+  rg.addColorStop(0,pal.hi);rg.addColorStop(.55,pal.mid);rg.addColorStop(1,pal.lo);
+  g.beginPath();g.arc(cx,cy,hub,0,7);g.fillStyle=rg;g.fill();
+  g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.3;g.stroke();
+  g.beginPath();g.arc(cx,cy,hub-1.6,0,7);g.strokeStyle='rgba(255,255,255,.13)';g.lineWidth=1;g.stroke();
+  g.save();g.translate(cx,cy);g.rotate(rot);
+  g.beginPath();g.arc(0,0,bore,0,7);g.fillStyle='#060d1b';g.fill();
+  g.fillRect(-bore*.26,-bore*1.28,bore*.52,bore*.48);
+  g.restore();
+  g.beginPath();g.arc(cx,cy,bore,0,7);g.strokeStyle='rgba(255,255,255,.10)';g.lineWidth=1;g.stroke();
+  g.restore();
+}
 function drawCover(t){
   const g=coverCtx;
-  const gr=g.createLinearGradient(0,0,0,CH);
-  gr.addColorStop(0,'#0a1425');gr.addColorStop(1,'#070d18');
-  g.fillStyle=gr;g.fillRect(0,0,CW,CH);
-  g.strokeStyle='rgba(91,157,255,.05)';g.lineWidth=1;
-  for(let x=0;x<CW;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,CH);g.stroke();}
-  for(let y=0;y<CH;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(CW,y);g.stroke();}
-  // 三齿轮咬合：齿高统一 TH（同一模数），中心距 = r1+r2+TH+间隙，从动轮各错开半个齿
-  const TH=12,CLR=2;
-  const r1=76,r2=52,r3=44;
-  const c1x=221,c1y=208;
-  const c2x=c1x+r1+r2+TH+CLR,c2y=c1y;                  // 橙轮：右侧，水平咬合
-  const c3x=c1x,c3y=c1y-(r1+r3+TH+CLR);                // 蓝轮：上方，竖直咬合
-  const a1=t*.65;
-  gear(g,c1x,c1y,r1,16,a1,'rgba(55,226,213,.92)',TH);
-  gear(g,c2x,c2y,r2,12,-a1*16/12+Math.PI/12,'rgba(255,159,67,.92)',TH);
-  gear(g,c3x,c3y,r3,10,-a1*16/10+Math.PI/10,'rgba(91,157,255,.88)',TH);
-  // 底部杠杆（与齿轮群留出呼吸，整体上下居中留白 18px）
-  const py=324;
-  g.beginPath();g.moveTo(280,py);g.lineTo(254,402);g.lineTo(306,402);g.closePath();
-  g.fillStyle='#1b2d4d';g.fill();g.strokeStyle='rgba(55,226,213,.85)';g.lineWidth=2.5;g.stroke();
-  g.beginPath();g.arc(280,py,5,0,7);g.fillStyle='#cfd9ee';g.fill();
-  g.strokeStyle='#9fc0ee';g.lineWidth=6;g.lineCap='round';
-  g.beginPath();g.moveTo(124,py);g.lineTo(436,py);g.stroke();
-  // 等臂两端吊重物（挂在杆下方，带吊线与名称）
-  g.strokeStyle='rgba(159,192,238,.75)';g.lineWidth=2;
-  g.beginPath();g.moveTo(124,py);g.lineTo(124,py+14);g.moveTo(436,py);g.lineTo(436,py+14);g.stroke();
-  g.fillStyle='rgba(255,107,122,.16)';g.strokeStyle='rgba(255,107,122,.6)';g.lineWidth=1.5;
-  g.fillRect(101,py+14,46,38);g.strokeRect(101,py+14,46,38);
-  g.fillStyle='rgba(126,231,135,.16)';g.strokeStyle='rgba(126,231,135,.6)';
-  g.fillRect(413,py+14,46,38);g.strokeRect(413,py+14,46,38);
-  g.font='700 14px '+F;g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='rgba(255,107,122,.95)';g.fillText('阻力',124,py+34);
-  g.fillStyle='rgba(126,231,135,.95)';g.fillText('动力',436,py+34);
+  g.clearRect(0,0,CW,CH);
+  // 同一模数 m=8.5：24 齿（青）、16 齿（橙）、12 齿（蓝）；中心距 = 两分度圆半径之和
+  const M=8.5,Z1=24,Z2=16,Z3=12;
+  const rp1=M*Z1/2,rp2=M*Z2/2,rp3=M*Z3/2;
+  const x1=212,y1=261;
+  const x2=x1+rp1+rp2,y2=y1;
+  const x3=x1,y3=y1-rp1-rp3;
+  const w=t*.55;
+  // 相位：啮合处一轮的齿对准另一轮的齿槽（青轮齿在 0° 和 -90°，橙轮槽朝 180°，蓝轮槽朝 90°）
+  invGear(g,x1,y1,rp1,Z1,M,w,{hi:'#b9fff8',mid:'#3ee0d3',lo:'#0d7f78'});
+  invGear(g,x2,y2,rp2,Z2,M,-w*Z1/Z2+Math.PI-Math.PI/Z2,{hi:'#ffe0b5',mid:'#ff9f43',lo:'#a5540f'});
+  invGear(g,x3,y3,rp3,Z3,M,-w*Z1/Z3+Math.PI/2-Math.PI/Z3,{hi:'#c3daff',mid:'#5b9dff',lo:'#234b9c'});
 }
 
 /* ========================= 12 站：绘制函数 ========================= */
