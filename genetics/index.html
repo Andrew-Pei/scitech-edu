@@ -43,20 +43,20 @@ body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
 
 /* ---------- 正文：左一句，右一图 ---------- */
 .body{position:absolute;left:64px;right:64px;top:160px;bottom:44px;z-index:2;
-  display:grid;grid-template-columns:372px 1fr;gap:24px}
-.left{display:flex;flex-direction:column;min-width:0;padding-bottom:58px}
-.brief{font-size:23px;line-height:1.7;letter-spacing:.01em}
+  display:grid;grid-template-columns:404px 1fr;gap:20px}
+.left{display:flex;flex-direction:column;justify-content:center;min-width:0;padding-bottom:8px}
+.brief{font-size:23px;line-height:1.65;letter-spacing:.01em;text-wrap:pretty}
 .brief em{font-style:normal;color:var(--cyan);font-weight:700}
 .brief b{color:#fff;font-weight:700}
-.controls{margin-top:24px;display:flex;flex-direction:column;gap:12px}
-.fb{margin-top:auto;padding-top:16px;border-top:1px solid var(--line);
-  font-size:17px;line-height:1.6;color:var(--muted)}
+.controls{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.fb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+  font-size:18px;line-height:1.55;color:var(--muted)}
 .fb.good{color:var(--green)} .fb.bad{color:var(--red)}
 .fb:empty{display:none}
 
 /* ---------- 控件 ---------- */
 .row{display:flex;flex-wrap:wrap;gap:10px}
-button{font-family:inherit;font-size:17px;cursor:pointer;border-radius:10px;padding:11px 18px;
+button{font-family:inherit;font-size:18px;cursor:pointer;border-radius:10px;padding:11px 18px;
   background:var(--panel2);color:var(--text);border:1px solid var(--line);transition:.15s}
 button:hover{border-color:var(--blue);background:#1b2d4d}
 button.primary{background:var(--blue);color:#06122b;border-color:var(--blue);font-weight:700}
@@ -65,12 +65,13 @@ button.sel{border-color:var(--cyan);background:rgba(55,226,213,.12);color:var(--
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .grid2 button,.grid3 button{width:100%;padding:12px 8px}
+.qtitle{font-size:16px;color:var(--cyan);font-weight:700;margin:2px 0 4px}
 .part{background:linear-gradient(155deg,rgba(120,160,220,.09),rgba(120,160,220,.02));
   border:1px solid var(--soft);border-radius:12px;padding:12px 14px}
-.part b{display:block;font-size:17px;color:var(--cyan);font-weight:700}
-.part span{display:block;font-size:14px;color:var(--muted);margin-top:4px;line-height:1.5}
+.part b{display:block;font-size:18px;color:var(--text);font-weight:700}
+.part span{display:block;font-size:18px;color:var(--muted);margin-top:4px;line-height:1.5}
 .part.q b{color:var(--gold)}
-.opt{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--text);
+.opt{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--text);
   background:var(--panel2);border:1px solid var(--line);border-radius:10px;
   padding:11px 14px;cursor:pointer;transition:.15s;user-select:none}
 .opt:hover{border-color:var(--blue)}
@@ -78,7 +79,7 @@ button.sel{border-color:var(--cyan);background:rgba(55,226,213,.12);color:var(--
 .opt.right{border-color:var(--green);background:rgba(126,231,135,.10)}
 .opt.wrong{border-color:var(--red);background:rgba(255,107,122,.10)}
 .sline{display:flex;align-items:center;justify-content:space-between;
-  font-size:17px;color:var(--muted)}
+  font-size:18px;color:var(--muted)}
 .sline b{color:var(--cyan);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:22px;accent-color:var(--cyan);cursor:pointer}
 
@@ -409,7 +410,7 @@ const steps=[
 /* 0 ---------------------------------------------------------------- 观察一家人 */
 {
  k:'第 1 站 · 观察', t:'这一家子，哪里像？',
- brief:'看看右边的一家人。<em>和同桌说一说</em>：两个孩子和爸妈，哪里像？哪里不像？',
+ brief:'看右边的一家人，<em>和同桌说一说</em>：孩子哪里像爸妈？',
  ctrls:()=>`<div class="grid2">
   <div class="part"><b>眼皮像谁？</b><span>哥哥和妹妹一样吗？</span></div>
   <div class="part"><b>头发像谁？</b><span>直发和卷发分别来自谁？</span></div>
@@ -427,7 +428,7 @@ const steps=[
    fam.forEach((p,i)=>{
      face(p.x,p.y,p.r,{eye:p.eye,hair:p.hair});
      T(p.nm,p.x,p.y+p.r+36,19,C.text,'center','700');
-     T(p.tag,p.x,p.y+p.r+62,14,i<2?C.muted:C.gold,'center');
+     T(p.tag,p.x,p.y+p.r+62,15,i<2?C.muted:C.gold,'center');
    });
    line(220,300,400,300,'rgba(148,168,204,.35)',2,[4,6]);
    line(385,300,575,300,'rgba(148,168,204,.35)',2,[4,6]);
@@ -437,7 +438,7 @@ const steps=[
 /* 1 ---------------------------------------------------------------- 先天还是后天 */
 {
  k:'第 2 站 · 分一分', t:'哪些特征能传给下一代？',
- brief:'点选你认为<em>能从父母那里继承</em>的特征（可多选），然后提交。',
+ brief:'点选<em>能传给下一代</em>的特征（可多选），再提交。',
  ctrls:()=>`<div class="grid2">
   <div class="opt" data-act="trait" data-i="0">血型</div>
   <div class="opt" data-act="trait" data-i="1">乳糖耐受</div>
@@ -473,12 +474,12 @@ const steps=[
 /* 2 ---------------------------------------------------------------- 层层放大 */
 {
  k:'第 3 站 · 找说明书', t:'遗传的「说明书」藏在哪里？',
- brief:'<em>真实 3D 模型，可拖动旋转</em>。点「再放大一层」，从细胞一路钻进 DNA。',
+ brief:'拖动转一转，<em>先找到细胞核</em>，再点「再放大一层」。',
  ctrls:()=>`<div class="row">
   <button class="primary" data-act="zoomin">再放大一层</button>
   <button data-act="zoomout">退回起点</button></div>
-  <div class="part"><b>细胞 → 细胞核 → 染色体 → DNA</b>
-  <span>说明书一级一级藏在细胞里，人体细胞核里有 23 对（46 条）染色体。</span></div>`,
+  <div class="part"><b>人体细胞核里有 23 对（46 条）染色体</b>
+  <span>说明书一级一级藏在细胞核里，点「再放大一层」跟着找。</span></div>`,
  reset:()=>{S.lv=0;},
  draw:(dt,t)=>{
    if(bio3D.ready){
@@ -488,6 +489,7 @@ const steps=[
      return;
    }
    bg();
+   T('二维备用图（浏览器未启用 WebGL）',W/2,26,15,C.gold,'center','700');
    const lv=S.lv;
    const names=['细胞','细胞核','染色体','DNA'];
    if(lv===0){
@@ -536,21 +538,21 @@ const steps=[
 /* 3 ---------------------------------------------------------------- 碱基配对 */
 {
  k:'第 4 站 · 配对密码', t:'DNA 的「梯子」怎么拼？',
- brief:'梯子上只有 4 种字母：A T C G。配对规则：<em>A 配 T，C 配 G</em>。把缺的一半补齐。',
+ brief:'把缺的另一半补齐，<em>想想为什么</em>。',
  ctrls:()=>`<div class="grid2">
   <button data-act="base" data-b="A">A</button>
   <button data-act="base" data-b="T">T</button>
   <button data-act="base" data-b="C">C</button>
   <button data-act="base" data-b="G">G</button></div>
   <div class="row"><button data-act="basereset">重来一次</button></div>`,
- reset:()=>{S.seq=['A','T','G','C','T','A'];S.filled=[];S.err=-1;},
+ reset:()=>{S.seq=['A','T','G','C'];S.filled=[];S.err=-1;},
  draw:(dt,t)=>{
    bg();
    T('配对规则：A ↔ T　　C ↔ G',W/2,52,20,C.gold,'center','700');
    const PAIR={A:'T',T:'A',C:'G',G:'C'};
-   const x0=140,gap=96,yT=150,yB=320,sz=54;
-   line(x0-40,yT,x0+gap*5+40,yT,'rgba(55,226,213,.5)',5);
-   line(x0-40,yB,x0+gap*5+40,yB,'rgba(255,158,199,.5)',5);
+   const N=S.seq.length,x0=380-(N-1)*54,gap=108,yT=150,yB=320,sz=62;
+   line(x0-60,yT,x0+gap*(N-1)+60,yT,'rgba(55,226,213,.5)',5);
+   line(x0-60,yB,x0+gap*(N-1)+60,yB,'rgba(255,158,199,.5)',5);
    S.seq.forEach((b,i)=>{
      const x=x0+i*gap;
      const done=i<S.filled.length,curQ=i===S.filled.length;
@@ -560,11 +562,11 @@ const steps=[
        const off=(k-(bonds-1)/2)*9;
        line(x+off,yT+sz/2,x+off,yB-sz/2,done?'rgba(233,241,255,.55)':'rgba(233,241,255,.14)',2.5,[5,5]);
      }
-     rr(x-sz/2,yT-sz/2,sz,sz,10,'rgba(55,226,213,.14)',C.cyan,2);
-     T(b,x,yT+9,28,C.cyan,'center','700');
+     rr(x-sz/2,yT-sz/2,sz,sz,12,'rgba(55,226,213,.14)',C.cyan,2);
+     T(b,x,yT+10,32,C.cyan,'center','700');
      if(done){
-       rr(x-sz/2,yB-sz/2,sz,sz,10,'rgba(255,158,199,.14)',C.pink,2);
-       T(S.filled[i],x,yB+9,28,C.pink,'center','700');
+       rr(x-sz/2,yB-sz/2,sz,sz,12,'rgba(255,158,199,.14)',C.pink,2);
+       T(S.filled[i],x,yB+10,32,C.pink,'center','700');
      }else{
        const flash=curQ&&S.err===i&&(t*4)%1<.5;
        rr(x-sz/2,yB-sz/2,sz,sz,10,flash?'rgba(255,107,122,.25)':'rgba(6,12,24,.6)',
@@ -572,23 +574,23 @@ const steps=[
        T(curQ?'?':'·',x,yB+9,26,curQ?C.gold:C.muted,'center','700');
      }
    });
-   if(S.filled.length>=6){
-     T('配对完成！每条链都能当模板，复制出另一条链',W/2,418,18,C.green,'center','700');
+   if(S.filled.length>=S.seq.length){
+     T('全部配对成功！A 配 T，C 配 G——梯子两边永远互补',W/2,420,19,C.green,'center','700');
    }else{
-     T('上排是给定的，下排该配什么？按顺序点左侧字母',W/2,418,16,C.muted,'center');
+     T('上排给定，下排该配什么？按顺序点左侧字母',W/2,420,17,C.muted,'center');
    }
  }
 },
 /* 4 ---------------------------------------------------------------- 基因片段 */
 {
  k:'第 5 站 · 基因', t:'基因 = DNA 上有用的一小段',
- brief:'DNA 很长，其中<em>决定某个特征的片段</em>叫基因。切换基因，看看它管什么。',
+ brief:'DNA 很长，其中<em>决定特征的片段</em><br>就是基因。',
  ctrls:()=>`<div class="grid3">
-  <button data-act="gene" data-g="0">基因① 血型</button>
-  <button data-act="gene" data-g="1">基因② 乳糖</button>
-  <button data-act="gene" data-g="2">基因③ 苦味</button></div>
-  <div class="part"><b>同一个基因，可以有好几个版本</b>
-  <span>比如血型基因就有 A、B、i 三种版本，它们叫等位基因。</span></div>`,
+  <button data-act="gene" data-g="0">① 血型</button>
+  <button data-act="gene" data-g="1">② 乳糖酶</button>
+  <button data-act="gene" data-g="2">③ 苦味</button></div>
+  <div class="part"><b>一段 DNA，管一个特征</b>
+  <span>不同的基因各管一件事：血型、乳糖酶、苦味</span></div>`,
  reset:()=>{S.g=0;},
  draw:(dt,t)=>{
    bg();
@@ -653,10 +655,40 @@ const steps=[
    T(info.desc,W/2,456,15,C.muted,'center');
  }
 },
+
+/* 4b ---------------------------------------------------------------- 等位基因 */
+{
+ k:'第 6 站 · 等位基因', t:'同一个基因，可以有好几个版本',
+ brief:'同一个位置，<em>版本不同</em>，造出来的东西也不同。点一下看看。',
+ ctrls:()=>`<div class="grid3">
+  <button class="primary" data-act="allele" data-a="A">A 版</button>
+  <button data-act="allele" data-a="B">B 版</button>
+  <button data-act="allele" data-a="i">i 版</button></div>
+  <div class="part"><b>同一位置，三种版本——等位基因</b>
+  <span>A 版造 A 抗原，B 版造 B 抗原，i 版什么都不造。</span></div>`,
+ reset:()=>{S.al='A';},
+ draw:(dt,t)=>{
+   bg();
+   T('同一段 DNA，同一个位置：三种版本',W/2,46,20,C.text,'center','700');
+   helix(W/2,118,560,20,5,t*.5,C.cyan,C.pink,false);
+   [['A',230],['B',380],['i',530]].forEach(([k,x])=>{
+     const on=S.al===k;
+     rr(x-34,88,68,60,10,on?'rgba(255,209,102,.18)':'rgba(6,12,24,.68)',on?C.gold:C.line,on?2.6:1.4);
+     T(k,x,130,on?32:24,on?C.gold:C.muted,'center','700');
+   });
+   const desc={A:['造 A 抗原','红细胞上长出 A 抗原（三角形）','A'],
+               B:['造 B 抗原','红细胞上长出 B 抗原（方形）','B'],
+               i:['不造抗原','红细胞上一个抗原也不长','O']}[S.al];
+   arrow(380,156,380,222,C.gold,2.5);
+   bloodCell(380,304,80,desc[2]);
+   T(desc[0],380,426,24,C.gold,'center','700');
+   T(desc[1],380,458,17,C.muted,'center');
+ }
+},
 /* 5 ---------------------------------------------------------------- 成对基因 */
 {
- k:'第 6 站 · 成对出现', t:'一个人为什么只能带两个血型基因？',
- brief:'染色体成对：一条来自爸爸，一条来自妈妈，基因也成对。<em>点一组，看它是什么血型</em>。',
+ k:'第 7 站 · 成对出现', t:'一个人为什么只能带两个血型基因？',
+ brief:'基因也成对：<br><em>一条来自爸爸，一条来自妈妈</em>。',
  ctrls:()=>`<div class="grid3">
   <button data-act="gt" data-g="A|A">AA</button>
   <button data-act="gt" data-g="A|i">Ai</button>
@@ -664,8 +696,8 @@ const steps=[
   <button data-act="gt" data-g="B|i">Bi</button>
   <button data-act="gt" data-g="A|B">AB</button>
   <button data-act="gt" data-g="i|i">ii</button></div>
-  <div class="part"><b>A、B 对 i 是显性，A 和 B 之间是共显性</b>
-  <span>i 是「不生产抗原」的版本，所以 Ai 只表现 A 型；两种抗原同时造出来，就是 AB 型。</span></div>`,
+  <div class="part"><b>A、B 都是「显性」，i 会隐身</b>
+  <span>Ai 只表现 A 型；<br>A 和 B 在一起，两个都表现，就是 AB 型。</span></div>`,
  reset:()=>{S.gt='A|A';},
  draw:()=>{
    bg();
@@ -679,13 +711,13 @@ const steps=[
    allele(170,207,24,a1,C.gold);
    rr(281,179,38,42,8,'#0d1628',C.gold,2);
    allele(300,207,24,a2,C.gold);
-   T('同一位置的一对等位基因',235,400,14,C.muted,'center');
+   T('同一位置的一对等位基因',235,400,15,C.muted,'center');
    /* 结果：血型 */
    const tp=bloodTypeOf(a1,a2);
    bloodCell(565,196,86,tp);
    T(tp+' 型',565,320,34,BT[tp],'center','700');
    let why='';
-   if(tp==='AB')why='共显性：两种抗原都造出来了';
+   if(tp==='AB')why='两个都表现：两种抗原都造出来了';
    else if(tp==='O')why='两个都是 i，没有抗原可造';
    else if(a1===a2)why='两个等位基因一样，只造一种抗原';
    else why=tp+' 是显性，把 i 盖住了';
@@ -695,8 +727,8 @@ const steps=[
 },
 /* 6 ---------------------------------------------------------------- 分离 */
 {
- k:'第 7 站 · 一分为二', t:'生孩子时，成对的基因怎么分？',
- brief:'形成精子和卵细胞时，<em>成对的基因分开</em>，每个生殖细胞只拿一个。点按钮看分离。',
+ k:'第 8 站 · 一分为二', t:'生孩子时，成对的基因怎么分？',
+ brief:'形成精子和卵细胞时，<em>成对的基因分开</em>，各拿一个。',
  ctrls:()=>`<div class="row">
   <button class="primary" data-act="split" data-p="dad">爸爸 Ai：产生精子</button></div>
   <div class="row">
@@ -741,14 +773,14 @@ const steps=[
 },
 /* 7 ---------------------------------------------------------------- 棋盘法 */
 {
- k:'第 8 站 · 拼孩子', t:'A 型爸爸 × B 型妈妈，孩子什么血型？',
- brief:'爸爸 Ai、妈妈 Bi，各给一个。<em>点「随机结合」</em>把四格填满，看有几种可能。',
+ k:'第 9 站 · 拼孩子', t:'A 型爸爸 × B 型妈妈，孩子什么血型？',
+ brief:'爸爸 Ai、妈妈 Bi，各给一个。<em>把四格填满</em>，有几种可能？',
  ctrls:()=>`<div class="row">
   <button class="primary" data-act="cross1">随机结合 1 次</button>
   <button data-act="crossall">自动填满</button>
   <button data-act="crossreset">重置</button></div>
-  <div class="part"><b>每个格子 = 一种可能的组合</b>
-  <span>精子有两种、卵细胞也有两种，四种组合机会均等。</span></div>`,
+  <div class="part"><b>已知：爸爸 Ai，妈妈 Bi</b>
+  <span>每个格子 = 一种组合；<br>四种组合都会出现，机会各占 1/4。</span></div>`,
  reset:()=>{S.cells=[null,null,null,null];},
  draw:()=>{
    bg();
@@ -764,7 +796,7 @@ const steps=[
    });
    [['B'],['i']].forEach((b,i)=>{
      rr(x0-150,y0+i*ch+16,118,ch-32,10,'rgba(255,158,199,.14)',C.pink,2);
-     T('卵细胞',x0-91,y0+i*ch+42,14,C.pink,'center');
+     T('卵细胞',x0-91,y0+i*ch+42,15,C.pink,'center');
      allele(x0-91,y0+i*ch+76,24,b[0],C.pink);
    });
    const GT=[['A|B','B|i'],['A|i','i|i']];
@@ -783,7 +815,7 @@ const steps=[
    }
    const done=S.cells.every(Boolean);
    if(done){
-     T('四种基因组合，四种血型都能出现',436,384,20,C.text,'center','700');
+     T('四种组合都会出现，机会各占 1/4',436,384,20,C.text,'center','700');
      T('AB : A : B : O = 1 : 1 : 1 : 1',436,424,24,C.gold,'center','700');
    }else{
      T('填完四格，数一数有几种血型',436,412,16,C.muted,'center');
@@ -792,14 +824,14 @@ const steps=[
 },
 /* 8 ---------------------------------------------------------------- 大数模拟 */
 {
- k:'第 9 站 · 统计', t:'1 : 1 : 1 : 1 是铁律吗？',
- brief:'A 型 × B 型 的爸妈，<em>每生 4 个孩子，一定四种血型各一个吗？</em>点多几次，看比例怎么变。',
+ k:'第 10 站 · 统计', t:'1 : 1 : 1 : 1 是铁律吗？',
+ brief:'<em>生 4 个，四种各一个吗？</em>多点几次，看比例怎么变。',
  ctrls:()=>`<div class="row">
   <button class="primary" data-act="born" data-n="1">生 1 个</button>
   <button data-act="born" data-n="10">生 10 个</button>
   <button data-act="born" data-n="100">生 100 个</button>
   <button data-act="bornreset">重置</button></div>
-  <div class="part"><b>每个孩子都是独立的一次随机</b>
+  <div class="part"><b>每次都是重新来的一次，互不影响</b>
   <span>四种血型各占 1/4，是大量统计的规律，不是每个家庭都恰好如此。</span></div>`,
  reset:()=>{S.n=0;S.c={A:0,B:0,AB:0,O:0};S.recent=[];},
  draw:()=>{
@@ -824,25 +856,26 @@ const steps=[
    T('总数 '+n,30,44,16,C.muted);
    const r=LIST.map(d=>d[1]/n).map(v=>v.toFixed(2)).join(' : ');
    T('实测 '+r,30,74,18,C.gold,'left','700');
-   T('理论 0.25 : 0.25 : 0.25 : 0.25',30,98,13,C.muted);
+   T('理论 0.25 : 0.25 : 0.25 : 0.25',30,98,15,C.muted);
    /* 最近出生的孩子 */
-   T('最近出生 →',30,424,13,C.muted);
+   T('最近出生 →',30,424,15,C.muted);
    S.recent.forEach((tp,i)=>{
      circle(150+i*30,418,11,'rgba(233,241,255,.06)',BT[tp],2);
      T(tp==='AB'?'AB':tp,150+i*30,424,tp==='AB'?8:11,BT[tp],'center','700');
    });
    if(n>=30)T(n>=100?'样本越多，四种血型越接近 1 : 1 : 1 : 1':'再多生一些，看四根柱子往哪靠',W/2,462,16,C.green,'center','700');
+   if(n===4)T('4 个孩子正好凑齐四种血型的机会：约 9%',W/2,462,16,C.muted,'center');
  }
 },
 /* 9 ---------------------------------------------------------------- 环境 */
 {
- k:'第 10 站 · 不只基因', t:'基因一样，就长得一样吗？',
- brief:'同卵双胞胎的基因<em>完全相同</em>。拖动滑块，让弟弟多晒太阳，看看会怎样。',
+ k:'第 11 站 · 不只基因', t:'基因一样，就长得一样吗？',
+ brief:'同卵双胞胎基因<em>几乎相同</em>。拖滑块，让弟弟多晒太阳。',
  ctrls:()=>`<div class="sline"><span>弟弟每周户外日晒</span><b id="sunv">0 小时</b></div>
   <input id="sun" type="range" min="0" max="14" step="1" value="0">
   <div class="row"><button data-act="sunreset">重置</button></div>
   <div class="part"><b>性状 = 基因 + 环境</b>
-  <span>晒黑的肤色不会写进基因，也不会传给孩子。</span></div>`,
+  <span>晒黑不会写进基因，也不会传给孩子；同卵双胞胎的指纹也不一样。</span></div>`,
  reset:()=>{S.sun=0;},
  draw:()=>{
    bg();
@@ -873,8 +906,8 @@ const steps=[
 },
 /* 10 --------------------------------------------------------------- DNA 侦探 */
 {
- k:'第 11 站 · 基因侦探', t:'DNA 能当「指纹」用吗？',
- brief:'现场留下一滴血。对比三个嫌疑人的 DNA 条带（示意图），<em>找出匹配的人</em>。',
+ k:'第 12 站 · 基因侦探', t:'DNA 能当「指纹」用吗？',
+ brief:'现场留下一滴血。<em>比对条带</em>（示意），找出匹配的人。',
  ctrls:()=>`<div class="grid3">
   <button data-act="sus" data-s="0">嫌疑人 甲</button>
   <button data-act="sus" data-s="1">嫌疑人 乙</button>
@@ -889,7 +922,7 @@ const steps=[
    const SUS=[
      [.18,.55,.30,.66,.24,.80],   /* 甲：3 个位点不同 */
      SCENE.slice(),               /* 乙：全同 */
-     [.70,.42,.30,.15,.52,.44]];  /* 丙：3 个位点不同 */
+     [.70,.42,.30,.66,.52,.80]];  /* 丙：只差 1 个位点 */
    const drawLane=(x,nm,bands,col)=>{
      rr(x-62,86,124,320,10,'rgba(6,12,24,.55)',C.line,1.5);
      T(nm,x,66,17,col,'center','700');
@@ -900,8 +933,7 @@ const steps=[
    };
    drawLane(230,'现场 DNA',SCENE,C.gold);
    if(S.sus<0){
-     T('点左边的按钮，把嫌疑人的条带调出来',W/2+90,250,16,C.muted,'center');
-     T('比一比：6 个位点的条带位置',W/2+90,286,15,C.muted,'center');
+     T('点左边的嫌疑人，比对 6 个位点的条带',W/2+90,270,17,C.muted,'center');
    }else{
      const bands=SUS[S.sus],nm=['嫌疑人 甲','嫌疑人 乙','嫌疑人 丙'][S.sus];
      drawLane(520,nm,bands,C.blue);
@@ -921,8 +953,10 @@ const steps=[
 },
 /* 11 --------------------------------------------------------------- 收尾 */
 {
- k:'第 12 站 · 收尾', t:'现在，你能回答第一页的问题了吗？',
- brief:'孩子像爸妈，因为<em>基因一半来自爸爸、一半来自妈妈</em>；基因加上环境，长成独一无二的你。',
+ k:'第 13 站 · 收尾', t:'现在，你能回答第一页的问题了吗？',
+ brief:'回到第 1 页：<em>哥哥的眼皮像谁？头发像谁？</em>',
+ ctrls:()=>`<div class="part"><b>把答案说给同桌听</b>
+  <span>哥哥：眼皮像____，头发像____<br>妹妹：眼皮像____，头发像____</span></div>`,
  reset:()=>{},
  draw:(dt,t)=>{
    bg();
@@ -939,14 +973,85 @@ const steps=[
    rr(478,172,54,20,5,'rgba(255,209,102,.2)',C.gold,1.5);
    bloodCell(640,182,24,'AB');
    /* 层级说明 */
-   T('说明书藏在核里',100,286,13,C.muted,'center');
-   T('DNA + 蛋白质',235,286,13,C.muted,'center');
-   T('长长的双螺旋',370,286,13,C.muted,'center');
-   T('决定一个特征',505,286,13,C.muted,'center');
-   T('你查得到的血型',640,286,13,C.muted,'center');
+   T('说明书藏在核里',100,286,15,C.muted,'center');
+   T('DNA + 蛋白质',235,286,15,C.muted,'center');
+   T('长长的双螺旋',370,286,15,C.muted,'center');
+   T('决定一个特征',505,286,15,C.muted,'center');
+   T('你查得到的血型',640,286,15,C.muted,'center');
    rr(60,340,640,64,14,'rgba(255,209,102,.08)',C.gold,2);
-   T('基因（先天） + 环境（后天） = 独一无二的你',W/2,381,23,C.gold,'center','700');
-   T('回去看看第一页：哥哥和妹妹，分别像谁？',W/2,448,16,C.cyan,'center');
+   T('基因（先天）+ 环境（后天）+ 变异 = 独一无二的你',W/2,381,21,C.gold,'center','700');
+ }
+},
+/* 12b ---------------------------------------------------------------- 当堂练习 */
+{
+ k:'第 14 站 · 练一练', t:'练一练：哪些特征能传给下一代？',
+ brief:'先自己选，<em>再看解释</em>。两题都答完才算过关。',
+ ctrls:()=>`<div class="qtitle">第 ① 题</div>
+  <div class="grid2">
+  <button class="opt" data-act="pq1" data-i="0">血型、晒黑的皮肤</button>
+  <button class="opt" data-act="pq1" data-i="1">双眼皮、血型</button>
+  <button class="opt" data-act="pq1" data-i="2">剪短的头发、练出的肌肉</button>
+  <button class="opt" data-act="pq1" data-i="3">乳糖耐受、晒黑的皮肤</button></div>
+  <div class="qtitle" id="q2t" style="display:none">第 ② 题</div>
+  <div class="grid2" id="q2b" style="display:none">
+  <button class="opt" data-act="pq2" data-i="0">A 一定是 A 型</button>
+  <button class="opt" data-act="pq2" data-i="1">B 一定是 O 型</button>
+  <button class="opt" data-act="pq2" data-i="2">C A 型或 O 型</button>
+  <button class="opt" data-act="pq2" data-i="3">D 一定是 AB 型</button></div>`,
+ reset:()=>{S.q1=-1;S.q2=-1;},
+ draw:()=>{
+   bg();
+   const Q=[['第 ① 题　哪一组特征都能传给下一代？',
+             ['血型、晒黑的皮肤','双眼皮、血型','剪短的头发、练出的肌肉','乳糖耐受、晒黑的皮肤'],1],
+            ['第 ② 题　A 型爸爸（Ai）× O 型妈妈（ii），孩子可能是什么血型？',
+             ['一定是 A 型','一定是 O 型','A 型或 O 型都可能','一定是 AB 型'],2]];
+   const qi=S.q2<0?0:1, ans=qi===0?S.q1:S.q2;
+   const [title,opts,right]=Q[qi];
+   T(title,W/2,60,19,C.text,'center','700');
+   opts.forEach((s,i)=>{
+     const y=130+i*68, chosen=i===ans, ok=i===right;
+     let fill='rgba(6,12,24,.55)',stroke=C.line,lw=1.4,col=C.text,mark='';
+     if(ans>=0){
+       if(ok){fill='rgba(126,231,135,.12)';stroke=C.green;lw=2.2;col=C.green;mark='✓';}
+       else if(chosen){fill='rgba(255,107,122,.12)';stroke=C.red;lw=2.2;col=C.red;mark='×';}
+       else col=C.muted;
+     }
+     rr(70,y-30,620,54,12,fill,stroke,lw);
+     T(String.fromCharCode(65+i),106,y+8,20,col,'center','700');
+     T(s,140,y+8,20,col,'left');
+     if(mark)T(mark,648,y+9,24,col,'center','700');
+   });
+   if(ans>=0){
+     T(qi===0?'双眼皮、血型写在基因里，能传下去；晒黑、剪发、肌肉是后天的。':
+       'Ai × ii：精子 A 或 i，卵细胞只有 i → A 型或 O 型，各占一半。',W/2,432,16,C.green,'center','700');
+   }else{
+     T('在左边选一个答案',W/2,432,16,C.muted,'center');
+   }
+ }
+},
+/* 13b ---------------------------------------------------------------- 课后作业 */
+{
+ k:'第 15 站 · 课后作业', t:'课后作业：回家做一次家族性状调查',
+ brief:'选 1 个性状，问问家里人，<br><em>画成小家族图</em>。',
+ ctrls:()=>`<div class="part"><b>小提示</b>
+  <span>调查前先征得家长同意；只记录性状，不拍脸部照片。</span></div>`,
+ reset:()=>{},
+ draw:()=>{
+   bg();
+   T('课后作业 · 家族性状小调查',W/2,52,22,C.text,'center','700');
+   const tasks=[
+     ['1','选一个性状','耳垂 / 卷舌 / 酒窝 / 眼皮，任选一个'],
+     ['2','问一问，画一画','问爸妈和爷爷奶奶，画成一张三代小家族图'],
+     ['3','用今天的知识解释','我为什么像爸爸、又像妈妈？写 3 句话']];
+   tasks.forEach((t,i)=>{
+     const y=96+i*106;
+     rr(70,y,620,86,12,'rgba(6,12,24,.55)',C.line,1.4);
+     circle(116,y+43,20,'rgba(55,226,213,.12)',C.cyan,2);
+     T(t[0],116,y+50,20,C.cyan,'center','700');
+     T(t[1],160,y+36,20,C.text,'left','700');
+     T(t[2],160,y+66,15,C.muted,'left');
+   });
+   T('下节课带来：你的小家族图 + 3 句话',W/2,442,18,C.gold,'center','700');
  }
 }
 ];
@@ -1003,12 +1108,12 @@ const bio3D={ready:false,lv:0,yaw:0,pitch:0,anchors:{}};
       nucInner:material(0x37e2d5,.035,{side:THREE.BackSide}),
       pore:material(0x124f59,.72,{roughness:.55}),
       nucleolus:material(0xb75b91,.88,{roughness:.5}),
-      mito:material(0xd95b32,.90,{roughness:.46}),
-      crista:material(0xffd166,.9,{emissive:0x4a2500,emissiveIntensity:.25}),
-      er:material(0x4595b8,.48,{roughness:.45}),
-      golgi:material(0xb377c9,.78,{roughness:.4}),
-      ribo:material(0xa9d7e8,.82,{roughness:.6}),
-      lyso:material(0x8bcf76,.8,{roughness:.45}),
+      mito:material(0xd95b32,.42,{roughness:.46}),
+      crista:material(0xffd166,.40,{emissive:0x4a2500,emissiveIntensity:.12}),
+      er:material(0x4595b8,.26,{roughness:.45}),
+      golgi:material(0xb377c9,.34,{roughness:.4}),
+      ribo:material(0xa9d7e8,.38,{roughness:.6}),
+      lyso:material(0x8bcf76,.34,{roughness:.45}),
       chromBlue:material(0x6578dc,.98,{roughness:.5,bumpScale:.06}),
       chromPink:material(0xb875ba,.98,{roughness:.5,bumpScale:.06}),
       chromSingle:material(0x5140b8,1,{roughness:.48,bumpScale:.03}),
@@ -1241,10 +1346,9 @@ function bioOverlay(lv){
   if(lv===0){
     lead('细胞膜',622,132,590,145,C.blue,'membrane');
     lead('细胞核',155,165,195,177,C.cyan,'nucleus');
-    lead('线粒体',596,330,566,316,C.orange,'mito',14);
   }else if(lv===1){
     lead('核膜',604,144,574,158,C.cyan,'envelope');
-    lead('核孔',580,338,550,322,C.muted,'pore',14);
+    lead('核孔',580,338,550,322,C.muted,'pore',15);
     lead('染色质',150,150,190,164,C.pink,'chromatin');
   }else if(lv===2){
     lead('姐妹染色单体',154,140,218,154,C.text,'chromatid');
@@ -1261,11 +1365,11 @@ function bioOverlay(lv){
     ['DNA 双螺旋：两条链，中间是碱基对','其中一些有遗传效应的片段，就是基因']
   ][lv];
   T(cap[0],W/2,427,18,C.text,'center','700');
-  T(cap[1],W/2,452,14,lv===3?C.cyan:C.muted,'center');
+  T(cap[1],W/2,452,15,lv===3?C.cyan:C.muted,'center');
 }
 
 /* ========================= 页面调度 ========================= */
-const TOTAL=steps.length+2;           /* 封面 + 12 站 + 结束页 */
+const TOTAL=steps.length+2;           /* 封面 + 全部教学站 + 结束页 */
 const navs=['封面 · 读懂生命说明书',...steps.map(s=>s.t),'结束 · 独一无二的你'];
 const stage=$('stage'),overlay=$('overlay'),toc=$('toc'),blackout=$('blackout');
 function fit(){stage.style.setProperty('--scale',Math.min(innerWidth/1280,innerHeight/720));}
@@ -1302,7 +1406,6 @@ function go(i,opts){
     const s=steps[cur-1];
     $('title').textContent=s.t;
     $('brief').innerHTML=s.brief;
-    if(cur===3&&!bio3D.ready)$('brief').innerHTML='当前浏览器未启用 WebGL，显示二维备用图；用 Chrome / Edge 可查看 3D。';
     $('controls').innerHTML=s.ctrls?s.ctrls():'';
     S={};fb('');if(s.reset)s.reset();
     pageReveals=lessonReveals();
@@ -1451,11 +1554,11 @@ document.addEventListener('click',e=>{
    case 'zoomout': S.lv=0;fb('');break;
    /* 第 4 站：碱基配对 */
    case 'base': {
-     if(S.filled.length>=6)break;
+     if(S.filled.length>=S.seq.length)break;
      const i=S.filled.length,PAIR={A:'T',T:'A',C:'G',G:'C'};
      if(v.b===PAIR[S.seq[i]]){
        S.filled.push(v.b);S.err=-1;
-       if(S.filled.length>=6)fb('全部配对成功！A 对 T，C 对 G，梯子两边永远互补。','good');
+       if(S.filled.length>=S.seq.length)fb('全部配对成功！A 对 T，C 对 G，梯子两边永远互补。','good');
        else fb('对了，下一个。','good');
      }else{
        S.err=i;
@@ -1476,7 +1579,7 @@ document.addEventListener('click',e=>{
      S.gt=v.g;
      document.querySelectorAll('[data-act="gt"]').forEach(b=>b.classList.toggle('sel',b.dataset.g===S.gt));
      const pr=S.gt.split('|'),tp=bloodTypeOf(pr[0],pr[1]);
-     fb({AB:'两种抗原都造：AB 型，这就是共显性。',
+     fb({AB:'两种抗原都造：AB 型，两个都表现。',
        A:'A 是显性，i 不造抗原，所以是 A 型。',
        B:'B 是显性，i 不造抗原，所以是 B 型。',
        O:'两个都是 i，一个抗原都造不出，就是 O 型。'}[tp],'good');
@@ -1511,6 +1614,34 @@ document.addEventListener('click',e=>{
      else if(S.n>=100)fb('样本多了，四根柱子就越来越齐。这就是「统计规律」。','good');
      break;}
    case 'bornreset': S.n=0;S.c={A:0,B:0,AB:0,O:0};S.recent=[];fb('');break;
+   /* 等位基因 */
+   case 'allele': {
+     S.al=v.a;
+     document.querySelectorAll('[data-act="allele"]').forEach(b=>b.classList.toggle('sel',b.dataset.a===S.al));
+     fb({A:'A 版：造 A 抗原，红细胞上多一个三角形标记。',
+          B:'B 版：造 B 抗原，红细胞上多一个方形标记。',
+          i:'i 版：不造抗原，红细胞上什么标记都没有。'}[S.al]);
+     break;}
+   /* 第 13 站：当堂练习 */
+   case 'pq1': {
+     if(S.q1>=0)break;
+     S.q1=+v.i;
+     document.querySelectorAll('[data-act="pq1"]').forEach(b=>{
+       const i=+b.dataset.i;
+       if(i===1)b.classList.add('right'); else if(i===S.q1)b.classList.add('wrong');
+     });
+     const t2=$('q2t'),b2=$('q2b'); if(t2)t2.style.display=''; if(b2)b2.style.display='';
+     fb(S.q1===1?'答对了！双眼皮、血型都由基因决定，能传给下一代。':'再想想：晒黑、剪短发、练出的肌肉都是后天改变的，不会传给下一代。',S.q1===1?'good':'bad');
+     break;}
+   case 'pq2': {
+     if(S.q2>=0)break;
+     S.q2=+v.i;
+     document.querySelectorAll('[data-act="pq2"]').forEach(b=>{
+       const i=+b.dataset.i;
+       if(i===2)b.classList.add('right'); else if(i===S.q2)b.classList.add('wrong');
+     });
+     fb(S.q2===2?'答对了！A 型或 O 型都可能，各占一半。':'再算算：爸爸 Ai 产生 A、i 两种精子，妈妈 ii 只产生 i 卵细胞。',S.q2===2?'good':'bad');
+     break;}
    /* 第 10 站：日晒 */
    case 'sunreset': S.sun=0;$('sun').value=0;$('sunv').textContent='0 小时';fb('');break;
    /* 第 11 站：DNA 侦探 */
