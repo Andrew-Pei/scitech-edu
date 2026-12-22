@@ -96,7 +96,9 @@ button.mini.wrong{border-color:var(--red);background:rgba(255,107,122,.10);color
 input[type=range]{width:100%;height:26px;accent-color:var(--cyan);cursor:pointer}
 /* ---------- 演示台 ---------- */
 .screen{position:relative;align-self:start;width:100%;border:1px solid var(--line);border-radius:16px;
-  overflow:hidden;background:#0c1729;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  overflow:hidden;background:#0c1729;box-shadow:0 18px 44px rgba(0,0,0,.45);
+  touch-action:none;user-select:none;-webkit-user-select:none}
+.screen.drag-on,.screen.drag-on canvas{cursor:grabbing!important}
 .screen canvas{display:block;width:100%;height:auto}
 #cv{position:relative;z-index:1}
 #ovl{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none}
@@ -1251,10 +1253,26 @@ function buildS5(){
   const rope=makeRope(0.62,{rep:34});sc.add(rope);
   const handle=new THREE.Mesh(new THREE.TorusGeometry(2.3,0.62,12,28),MAT.brass);handle.castShadow=true;sc.add(handle);
   const arrow=retargetArrow(arrow3(sc,0,0,0,0,1,0,0xffd166,{r:0.8,head:3.0,hr:1.9}),0.8,3.0,1.9);
+  const DMAX=10;let curD=0;
   return {
     scene:sc,cam:St.cam,
+    drag:{
+      min:0,max:DMAX,
+      cur(){return curD;},
+      hit(x,y){
+        const h=projPt(St.cam,Rg,29-curD,0),c=projPt(St.cam,-Rg,12+curD,0);
+        return Math.hypot(x-h[0],y-h[1])<=Math.hypot(x-c[0],y-c[1])?'handle':'load';
+      },
+      move(d0,dy,mode){
+        const wx=mode==='handle'?Rg:-Rg,wy=mode==='handle'?29-d0:12+d0;
+        const a=projPt(St.cam,wx,wy,0),b=projPt(St.cam,wx,wy+10,0);
+        const s=Math.max(4,Math.abs(b[1]-a[1])/10);
+        return clamp(d0+(mode==='handle'?dy:-dy)/s,0,DMAX);
+      }
+    },
     update(t,dt,S){
-      const p=(Math.sin(t*0.75)+1)/2,D=p*10;
+      const D=S.manual?clamp(S.pull||0,0,DMAX):((Math.sin(t*0.75)+1)/2)*DMAX;
+      curD=D;
       const crateY=12+D;crate.position.set(-Rg,crateY,0);
       const crateTop=crateY+5.5;
       shackle.position.set(-Rg,crateTop+1.3,0);
@@ -1270,6 +1288,7 @@ function buildS5(){
     },
     overlay(S){
       if(S.ansOn)ov2d('不省力（F = G）· 方向变了：向下拉，物体向上',W/2,H-24,18,COL.cyan,'center',700);
+      else ov2d('按住绳环（或重物）上下拖动',W/2,H-24,16,COL.muted,'center',600);
     }
   };
 }
@@ -1294,10 +1313,26 @@ function buildS6(){
   const handle=new THREE.Mesh(new THREE.TorusGeometry(2.1,0.58,12,28),MAT.brass);handle.castShadow=true;sc.add(handle);
   const rope=makeRope(0.62,{rep:32});sc.add(rope);
   const arrow=retargetArrow(arrow3(sc,0,0,0,0,1,0,0xffd166,{r:0.8,head:3.0,hr:1.9}),0.8,3.0,1.9);
+  const DMAX=6;let curD=0;
   return {
     scene:sc,cam:St.cam,
+    drag:{
+      min:0,max:DMAX,
+      cur(){return curD;},
+      hit(x,y){
+        const h=projPt(St.cam,Rg,35+2*curD,0),c=projPt(St.cam,0,7.4+curD,0);
+        return Math.hypot(x-h[0],y-h[1])<=Math.hypot(x-c[0],y-c[1])?'handle':'load';
+      },
+      move(d0,dy,mode){
+        const hx=mode==='handle'?Rg:0,wy=mode==='handle'?35+2*d0:7.4+d0;
+        const a=projPt(St.cam,hx,wy,0),b=projPt(St.cam,hx,wy+10,0);
+        const s=Math.max(4,Math.abs(b[1]-a[1])/10);
+        return clamp(d0-dy/(mode==='handle'?2*s:s),0,DMAX);
+      }
+    },
     update(t,dt,S){
-      const p=(Math.sin(t*0.75)+1)/2,D=p*6;
+      const D=S.manual?clamp(S.pull||0,0,DMAX):((Math.sin(t*0.75)+1)/2)*DMAX;
+      curD=D;
       const cy=26+D;
       mov.position.set(0,cy,0);
       const hY=35+2*D;
@@ -1314,6 +1349,7 @@ function buildS6(){
     },
     overlay(S){
       if(S.ansOn)ov2d('省一半力（F = G ÷ 2）· 方向没变：还是要向上拉',W/2,H-24,18,COL.cyan,'center',700);
+      else ov2d('按住绳环（或重物）上下拖动',W/2,H-24,16,COL.muted,'center',600);
     }
   };
 }
@@ -1349,7 +1385,7 @@ function buildS7(){
     const g=new THREE.Group();g.visible=false;sc.add(g);
     const mov=new THREE.Group();g.add(mov);
     const rope=makeRope(0.68,{rep:34});g.add(rope);
-    let Rg=0,w=0,handle=null,hx=0,hz=0,sheaves=[];
+    let Rg=0,w=0,handle=null,hx=0,hz=0,base=0,sheaves=[];
     function addMovSheave(x){
       const s=makeSheave(R,{mat:MAT.steel});s.position.set(x,0,0);mov.add(s);
       sheaves.push({sh:s,mov:true});return s;
@@ -1376,26 +1412,26 @@ function buildS7(){
       // 顶部吊点
       const eye=cyl(1.3,1.3,1.6,MAT.steel,16);eye.position.set(-Rg,52.4,0);g.add(eye);
       const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,0.36,10,22),MAT.steelDark);ring.position.set(-Rg,51.6,0);g.add(ring);
-      hx=Rg;hz=0;
+      hx=Rg;hz=0;base=31.5;
     }else if(n===3){
       const f=addFixedSheave();Rg=f.userData.Rg;w=f.userData.w;
       addMovSheave(0);addFrame(R+1.5,[0]);
       // 绳头系在动滑轮下横梁左侧（z 偏后一层）
       const lug=new THREE.Mesh(new THREE.TorusGeometry(1.05,0.34,9,20),MAT.steelDark);
       lug.position.set(-Rg,-R-1.0,-2.3);mov.add(lug);
-      hx=-Rg;hz=2.35;
+      hx=-Rg;hz=2.35;base=30.6;
     }else{
       const f=addFixedSheave();Rg=f.userData.Rg;w=f.userData.w;
       addMovSheave(-2*Rg);addMovSheave(2*Rg);
       addFrame(2*Rg+R+1.7,[-(2*Rg+R+0.95),(2*Rg+R+0.95)]);
       const eye=cyl(1.3,1.3,1.6,MAT.steel,16);eye.position.set(-3*Rg,52.4,0);g.add(eye);
       const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,0.36,10,22),MAT.steelDark);ring.position.set(-3*Rg,51.6,0);g.add(ring);
-      hx=3*Rg;hz=0;
+      hx=3*Rg;hz=0;base=29.0;
     }
     const arrow=retargetArrow(arrow3(g,0,0,0,0,1,0,0xffd166,{r:0.72,head:2.8,hr:1.75}),0.72,2.8,1.75);
     function upd(D,cy,showF){
       mov.position.set(0,cy,0);
-      const hY=(n===2?31.5:n===3?30.6:29.0)+n*D;
+      const hY=base+n*D;
       handle.position.set(hx,hY,hz);
       let pts;
       if(n===2){
@@ -1429,26 +1465,44 @@ function buildS7(){
       placeVArrow(arrow,ax,hY-8.6,hY-0.2,hz);
       if(showF)label('F = G ÷ '+n+' = '+fmt(100/n)+' N',ax,(hY-0.2+hY-8.6)/2,hz,{col:COL.gold,size:15,dx:hx<0?-16:16,dy:0,align:hx<0?'right':'left'});
     }
-    return {g,upd};
+    return {g,upd,hx,hz,base};
   }
   cfgs[2]=makeCfg(2);cfgs[3]=makeCfg(3);cfgs[4]=makeCfg(4);
-
+  let curD=0,lastH={x:0,y:0,z:0,n:3};
   return {
     scene:sc,cam:St.cam,
+    drag:{
+      min:0,max:DMAX,
+      cur(){return curD;},
+      hit(x,y){
+        const h=projPt(St.cam,lastH.x,lastH.y,lastH.z),c=projPt(St.cam,0,5.6+curD,0);
+        return Math.hypot(x-h[0],y-h[1])<=Math.hypot(x-c[0],y-c[1])?'handle':'load';
+      },
+      move(d0,dy,mode){
+        const wx=mode==='handle'?lastH.x:0,wy=mode==='handle'?lastH.y:5.6+d0;
+        const a=projPt(St.cam,wx,wy,0),b=projPt(St.cam,wx,wy+10,0);
+        const s=Math.max(4,Math.abs(b[1]-a[1])/10);
+        return clamp(d0-dy/(mode==='handle'?s*lastH.n:s),0,DMAX);
+      }
+    },
     update(t,dt,S){
       const n=clamp(Math.round(S.nSeg||3),2,4);
       for(const k of [2,3,4])cfgs[k].g.visible=(k===n);
-      const D=(Math.sin(t*0.8)+1)/2*DMAX;
+      const D=S.manual?clamp(S.pull||0,0,DMAX):((Math.sin(t*0.8)+1)/2)*DMAX;
+      curD=D;
       const cy=MY+D;
       crate.position.set(0,cy-R-9.0,0);
       crateRing.position.set(0,cy-R-3.75,0);
       cfgs[n].upd(D,cy,!!S.ansOn);
+      lastH={x:cfgs[n].hx,y:cfgs[n].base+n*D,z:cfgs[n].hz,n};
       label('G = 100 N',0,cy-R-9.6,5.2,{col:COL.red,size:15});
     },
     overlay(S){
       if(S.ansOn){
         const n=clamp(Math.round(S.nSeg||3),2,4);
         ov2d('承重绳 '+n+' 段（不计摩擦与滑轮自重）',W/2,24,17,COL.cyan,'center',700,{pill:true,bg:'rgba(8,14,28,.85)',border:'rgba(55,226,213,.35)'});
+      }else{
+        ov2d('按住绳环（或重物）上下拖动',W/2,H-24,16,COL.muted,'center',600);
       }
     }
   };
@@ -1517,13 +1571,39 @@ function buildS8(){
   const bail=new THREE.Mesh(new THREE.TorusGeometry(3.9,0.3,8,26,Math.PI),MAT.steel);bail.position.y=3.8;bucket.add(bail);
   const hangRope=makeRope(0.5,{rep:8});sc.add(hangRope);
 
+  const DMAX=7;let curD=0,wheelA0=null;
   return {
     scene:sc,cam:St.cam,
+    drag:{
+      min:0,max:DMAX,cursor:'grab',
+      cur(){return curD;},
+      start(){wheelA0=null;},
+      hit(x,y,S){
+        const Rv=clamp(Math.round((S&&S.R)||4),2,6);
+        const c=projPt(St.cam,XW,CY,0),e=projPt(St.cam,XW,CY+rD*Rv*0.86,0);
+        return Math.hypot(x-c[0],y-c[1])<=Math.abs(e[1]-c[1])*1.12?'wheel':'load';
+      },
+      move(d0,dy,mode,x,y){
+        if(mode==='wheel'){
+          const c=projPt(St.cam,XW,CY,0);
+          const ang=Math.atan2(y-c[1],x-c[0]);
+          if(wheelA0===null){wheelA0=ang;return d0;}
+          let da=ang-wheelA0;
+          if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
+          return clamp(d0+da*rD,0,DMAX);
+        }
+        const wy=8.2+d0;
+        const a=projPt(St.cam,XD,wy,0),b=projPt(St.cam,XD,wy+10,0);
+        const s=Math.max(4,Math.abs(b[1]-a[1])/10);
+        return clamp(d0-dy/s,0,DMAX);
+      }
+    },
     update(t,dt,S){
       const Rv=clamp(Math.round(S.R||4),2,6);
       if(Rv!==lastR){buildWheel(Rv);lastR=Rv;}
       const G=60,R=rD*Rv,F=G*rD/R;
-      const D=pingpong(t*0.28,1.0)*7.0;         // 提升高度 0..7
+      const D=S.manual?clamp(S.pull||0,0,DMAX):pingpong(t*0.28,1.0)*DMAX;   // 提升高度 0..7
+      curD=D;
       const th=D/rD;                             // 轮/鼓轮转角
       wheelSpin.rotation.z=th;drumSpin.rotation.x=th; // 鼓轮轴向 x：绕 x 旋转
       // 木桶
@@ -1544,6 +1624,7 @@ function buildS8(){
       dimLine(dc,db,COL.gold,'r = 1',[0,0]);
       ov2d('需要的力 F = '+fmt(F)+' N',W/2,34,19,COL.text,'center',700,{pill:true});
       if(S.ansOn)ov2d('轮越大越省力（方向盘、门把手都是轮轴）',W/2,H-24,17,COL.cyan,'center',700);
+      else ov2d('拖动木桶，或沿着大轮拖动',W/2,H-24,16,COL.muted,'center',600);
     }
   };
 }
@@ -2202,6 +2283,8 @@ function go(i){
     document.querySelectorAll('.end .step').forEach(e=>e.classList.add('on'));
   }
   updateChrome();
+  const cst=curStation();
+  dragEl.style.cursor=(cst&&cst.drag)?(cst.drag.cursor||'ns-resize'):'';
   const hv=cur<0?'0':(cur===N?String(N+1):String(cur+1));
   if(location.hash.slice(1)!==hv){
     try{history.replaceState(null,'',(hv==='0'?location.pathname+location.search:'#'+hv));}catch(err){}
@@ -2249,6 +2332,43 @@ $('stage').addEventListener('click',e=>{
   next();
 });
 overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('show');});
+
+/* 3D 画面直接拖动：滑轮、轮轴等站点按住绳环/重物/木桶上下拖，部件跟着手走 */
+const dragEl=document.querySelector('#lesson .screen');
+let dragSt=null,dragX0=0,dragY0=0,dragD0=0,dragMode='',dragMoved=false,supClick=false;
+function dragPt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
+function curStation(){if(cur<0||cur>=N)return null;const pg=PAGES[cur];return (pg&&pg.scene>=0)?getScene(pg.scene):null;}
+dragEl.addEventListener('pointerdown',e=>{
+  const st=curStation();
+  if(!st||!st.drag)return;
+  const p=dragPt(e);
+  const d=(S.pull!=null)?S.pull:(st.drag.cur?st.drag.cur():0);
+  const mode=st.drag.hit?st.drag.hit(p[0],p[1],S):'any';
+  if(!mode)return;
+  dragSt=st;dragX0=p[0];dragY0=p[1];dragD0=d;dragMode=mode;dragMoved=false;
+  S.manual=true;S.pull=clamp(d,st.drag.min||0,st.drag.max||1e9);
+  if(st.drag.start)st.drag.start();
+  try{dragEl.setPointerCapture(e.pointerId);}catch(err){}
+  dragEl.classList.add('drag-on');
+  e.preventDefault();
+});
+dragEl.addEventListener('pointermove',e=>{
+  if(!dragSt)return;
+  const p=dragPt(e);
+  if(Math.hypot(p[0]-dragX0,p[1]-dragY0)>3)dragMoved=true;
+  const d=dragSt.drag.move(dragD0,Math.round(p[1]-dragY0),dragMode,p[0],p[1],S);
+  S.pull=clamp(d,dragSt.drag.min||0,dragSt.drag.max||1e9);
+  e.preventDefault();
+});
+function endDrag(){
+  if(!dragSt)return;
+  if(dragMoved){supClick=true;setTimeout(()=>{supClick=false;},350);}
+  dragSt=null;dragMode='';
+  dragEl.classList.remove('drag-on');
+}
+dragEl.addEventListener('pointerup',endDrag);
+dragEl.addEventListener('pointercancel',endDrag);
+dragEl.addEventListener('click',e=>{if(supClick){supClick=false;e.stopPropagation();e.preventDefault();}},true);
 $('controls').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const act=b.dataset.act;
