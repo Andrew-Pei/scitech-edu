@@ -2332,8 +2332,7 @@ function syncRanges(){
 function updateChrome(){
   const pager=$('pager');
   if(cur<0||cur===N)pager.innerHTML='';
-  else if(PAGES[cur].quiz||PAGES[cur].app)pager.innerHTML='<b>'+PAGES[cur].k+'</b>';
-  else pager.innerHTML='<b>'+PAGES[cur].k+'</b> · '+steps.length+' 站';
+  else pager.innerHTML='<b>'+(cur+1)+' / '+N+'</b>';
   $('bar').style.width=((cur+1)/(N+1)*100)+'%';
   const items=document.querySelectorAll('.toc-item');
   items.forEach((it,i)=>{
