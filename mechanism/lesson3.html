@@ -1129,11 +1129,14 @@ function buildS3(){
   const beamGrp=new THREE.Group();beamGrp.position.set(0,pivotY,0);sc.add(beamGrp);
   beamGrp.add(rbox(beamLen,2.6,5.6,0.6,MAT.woodLight,beamCenter,0,0));
   const fulcPin=cyl(1.05,1.05,6.4,MAT.steel,18);fulcPin.rotation.x=Math.PI/2;beamGrp.add(fulcPin);
-  [-2*sp,sp,2*sp,3*sp,4*sp,5*sp,6*sp].forEach(x=>{
+  // 横梁刻度孔：以支点为中心，左右两侧每一「格」都打一个孔（左侧最多 2 格）
+  for(let k=-2;k<=6;k++){
+    if(k===0)continue;
+    const x=k*sp;
     for(const z of [2.85,-2.85]){
       const d=cyl(0.42,0.42,0.28,MAT.brass,12);d.rotation.x=Math.PI/2;d.position.set(x,0,z);beamGrp.add(d);
     }
-  });
+  }
   const wL=makeWeight(R,2.3,MAT.redPaint);sc.add(wL);
   const wR=makeWeight(R,2.3,MAT.greenPaint);sc.add(wR);
   const ropeL=makeRope(0.42,{rep:5}),ropeR=makeRope(0.42,{rep:5});sc.add(ropeL,ropeR);
