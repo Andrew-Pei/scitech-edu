@@ -1682,25 +1682,26 @@ function buildS9(){
   const St=studio([4,44,110],[0,15,0],{fov:32,shadow:70,keyX:60,keyY:140,keyZ:120});
   const sc=St.scene;
   const root=new THREE.Group();sc.add(root);
-  const L=34,G=80;
+  const H=3,G=80,SC=34/6;   // 高度固定 3 m，滑块改变斜面长 L（4–9 m）
   const crate=makeCrate(7.6,5.4,8,{mat:MAT.woodLight});root.add(crate);
-  let lastH=0;
+  let lastL=0;
   const parts={};
   let geo={P0:null,d:null,n:null,P1:null,A:0};
-  function build(h){
+  function build(Lm){
     for(const k in parts){if(parts[k]){root.remove(parts[k]);disposeGroup(parts[k]);parts[k]=null;}}
-    const A=Math.asin(h/6),sinA=Math.sin(A),cosA=Math.cos(A);
-    const P0=[-L/2,0],P1=[-L/2+L*cosA,L*sinA];
+    const Lw=Lm*SC,hW=H*SC;
+    const A=Math.asin(Math.min(0.95,hW/Lw)),sinA=Math.sin(A),cosA=Math.cos(A);
+    const P0=[-Lw/2,0],P1=[-Lw/2+Lw*cosA,hW];
     const d=[cosA,sinA],n=[-sinA,cosA];
-    geo={P0,d,n,P1,A};
+    geo={P0,d,n,P1,A,Lw};
     // 木板
-    const p=rbox(L,1.4,12,0.5,MAT.woodLight,0,0,0);
+    const p=rbox(Lw,1.4,12,0.5,MAT.woodLight,0,0,0);
     p.position.set((P0[0]+P1[0])/2+n[0]*0.7,(P0[1]+P1[1])/2+n[1]*0.7,0);p.rotation.z=A;root.add(p);parts.plank=p;
     // 高端木质垫架
     const riserH=Math.max(0.4,P1[1]-1.0);
     const r=rbox(3,riserH,11,0.5,MAT.woodDark,P1[0]-1.2,riserH/2+0.9,0);root.add(r);parts.riser=r;
     // 底座板
-    const foot=rbox(L*cosA+9,1.6,13,0.5,MAT.woodDark,0,0.8,0);
+    const foot=rbox(Lw*cosA+9,1.6,13,0.5,MAT.woodDark,0,0.8,0);
     foot.position.x=(P0[0]+P1[0])/2;root.add(foot);parts.base=foot;
     // 沿斜面的推力箭头
     const a=retargetArrow(arrow3(root,0,0,0,0,1,0,0x7ee787,{r:0.8,head:3.2,hr:2.0}),0.8,3.2,2.0);
@@ -1711,34 +1712,34 @@ function buildS9(){
     const a=parts.arrow;if(!a)return;
     const {d,n}=geo;
     // 箭头贴着木箱上表面、沿斜面向上（推力方向），从箱后延伸到箱前
-    const L=10.2;
+    const AL=10.2;
     const tx=cx-d[0]*4.4+n[0]*3.9,ty=cy-d[1]*4.4+n[1]*3.9;
-    placeArrow3(a,tx,ty,0,tx+d[0]*L,ty+d[1]*L,0);
+    placeArrow3(a,tx,ty,0,tx+d[0]*AL,ty+d[1]*AL,0);
   }
   return {
     scene:sc,cam:St.cam,
     update(t,dt,S){
-      const h=clamp(Math.round(S.h||3),1,5);
-      if(h!==lastH){build(h);lastH=h;}
-      const {P0,d,n}=geo;
+      const Lm=clamp(Math.round(S.Lm||6),4,9);
+      if(Lm!==lastL){build(Lm);lastL=Lm;}
+      const {P0,d,n,P1,Lw}=geo;
       // 居中：把斜面组平移，使左右对称
-      root.position.x=-(P0[0]+geo.P1[0])/2;
+      root.position.x=-(P0[0]+P1[0])/2;
       const s=0.10+pingpong(t*0.3,0.86)*0.66;
-      const px=P0[0]+d[0]*s*L+n[0]*(1.4+2.7),py=P0[1]+d[1]*s*L+n[1]*(1.4+2.7);
+      const px=P0[0]+d[0]*s*Lw+n[0]*(1.4+2.7),py=P0[1]+d[1]*s*Lw+n[1]*(1.4+2.7);
       crate.position.set(px,py,0);crate.rotation.z=geo.A;
       setArrow(px,py);
-      this._F=80*h/6;this._h=h;
+      this._F=G*H/Lm;this._Lm=Lm;
     },
     overlay(S){
       const {P0,d,n,P1}=geo,ox=root.position.x;
       const PR=(p)=>projPt(St.cam,p[0]+ox,p[1],p[2]||3);
       // 高度 h：沿高端立板右侧
       const hP1=PR([P1[0]+4.2,0]),hP2=PR([P1[0]+4.2,P1[1]]);
-      dimLine(hP1,hP2,COL.red,'h = '+this._h);
+      dimLine(hP1,hP2,COL.red,'h = '+H);
       // 斜面长 L：沿木板下侧外侧
       const off=5.8;
       const lP1=PR([P0[0]-n[0]*off,P0[1]-n[1]*off]),lP2=PR([P1[0]-n[0]*off,P1[1]-n[1]*off]);
-      dimLine(lP1,lP2,COL.blue,'L = 6');
+      dimLine(lP1,lP2,COL.blue,'L = '+this._Lm);
       ov2d('需要的推力 F = '+fmt(this._F||40)+' N（物重 G = 80 N）',W/2,34,19,COL.text,'center',700,{pill:true});
       if(S.ansOn)ov2d('坡越缓越省力 · 但要走更长的路（不计摩擦 · 盘山公路）',W/2,H-24,17,COL.cyan,'center',700);
     }
@@ -2034,7 +2035,7 @@ const steps=[
          '<div class="part slim"><b>滑轮</b><span>绕轴转动 · 旗杆、起重机</span></div>',
          '<div class="part slim"><b>轮轴</b><span>轮带轴转 · 方向盘、门把手</span></div>',
          '<div class="part slim"><b>斜面</b><span>倾斜的面 · 盘山公路、坡道</span></div>'],
-  ans:'杠杆、滑轮、轮轴、斜面，都是生活中常见的<b>简单机械</b>。',
+  ans:'能帮我们省力、改变用力方向或让工作更方便的装置叫<b>机械</b>。杠杆、滑轮、轮轴、斜面，都是生活中常见的<b>简单机械</b>。',
   reset(){},draw(){drawMachines();}},
  {k:'第 2 站 · 杠杆五要素',unit:'L1',t:'杠杆的五要素',
   brief:['一根硬棒在<b>力的作用</b>下能绕固定点转动，就是杠杆。',
@@ -2048,10 +2049,10 @@ const steps=[
   ans:'杠杆五要素：<b>支点、动力、阻力、动力臂、阻力臂</b>。力臂 = 支点到力的作用线的垂直距离。',
   reset(){S.hl='none';},draw(){drawLeverParts();}},
  {k:'第 3 站 · 杠杆平衡',unit:'L1',t:'杠杆怎样保持平衡？',
-  brief:['<em>试一试</em>：拖一拖右边绿色重物（或拖滑块），用更小的力撬起 40 N 的重物。'],
+  brief:['<em>试一试</em>：拖绿色重物或滑块，把动力臂调长、动力调小，用更小的力撬起 40 N 的重物。'],
   ctrls:['<div class="part"><b>动力 F₁</b><span><input type="range" id="F1" min="10" max="80" step="5" value="40"></span></div>',
          '<div class="part"><b>动力臂 L₁</b><span><input type="range" id="L1" min="1" max="6" step="1" value="2"></span></div>'],
-  ans:'杠杆的平衡条件：<b>动力 × 动力臂 = 阻力 × 阻力臂</b>（F₁L₁ = F₂L₂）。动力臂越长越省力。',
+  ans:'杠杆的平衡条件：<b>动力 × 动力臂 = 阻力 × 阻力臂</b>（F₁L₁ = F₂L₂）。阻力和阻力臂不变时，动力臂越长，需要的动力越小、越省力。',
   reset(){},draw(){drawBalance();}},
  {k:'第 4 站 · 三类杠杆',unit:'L1',t:'省力还是费力？',
   brief:'给下面的工具分分类：选出它是<b>省力</b>、<b>费力</b>还是<b>等臂</b>。',
@@ -2061,7 +2062,7 @@ const steps=[
  {k:'第 5 站 · 定滑轮',unit:'L2',t:'定滑轮：省力吗？',
   brief:['定滑轮的轴<b>固定</b>不动。向下拉绳，观察重物往哪走、用力的方向。'],
   ctrls:'',
-  ans:'<b>不省力</b>（F = G），但<b>改变了力的方向</b>：向下拉，物体向上走。',
+  ans:'<b>不省力</b>（F = G，不计摩擦），但<b>改变了力的方向</b>：向下拉，物体向上走。',
   reset(){},draw(t){drawFixed(t);}},
  {k:'第 6 站 · 动滑轮',unit:'L2',t:'动滑轮：能省多少力？',
   brief:['动滑轮随物体一起<b>上升</b>。向上拉绳，观察重物往哪走、用力的方向。'],
@@ -2078,12 +2079,12 @@ const steps=[
          '拖一拖滑块，看看用力怎么变。'],
   ctrls:['<div class="part"><b>轮半径 R</b><span><input type="range" id="R" min="2" max="6" step="1" value="4"></span></div>',
          '<div class="part q"><b>小提示</b><span>方向盘、门把手、螺丝刀：手握的大轮带动小轴。</span></div>'],
-  ans:'<b>轮越大越省力</b>：F = G × 轴半径 ÷ 轮半径。方向盘、门把手都是轮轴。',
+  ans:'<b>轮越大越省力</b>：F = G × 轴半径 ÷ 轮半径（不计摩擦）。方向盘、门把手都是轮轴。',
   reset(){},draw(t){drawAxle(t);}},
  {k:'第 9 站 · 斜面',unit:'L3',t:'斜面：坡陡好还是坡缓好？',
-  brief:['把同一重物推上斜面。',
-         '拖一拖滑块，看看推力怎么变。'],
-  ctrls:['<div class="part"><b>斜面高度 h</b><span><input type="range" id="h" min="1" max="5" step="1" value="3"></span></div>',
+  brief:['把同一重物推上同样高度的斜面。',
+         '拖一拖滑块改变斜面长，看看推力怎么变。'],
+  ctrls:['<div class="part"><b>斜面长 L</b><span><input type="range" id="Lm" min="4" max="9" step="1" value="6"></span></div>',
          '<div class="part q"><b>小提示</b><span>盘山公路绕成一圈圈，就是把陡坡变成长而缓的斜面。</span></div>'],
   ans:'<b>斜面越缓越省力</b>，但走的路更长：F = G × 高 ÷ 斜面长（不计摩擦）。盘山公路就是这样修的。',
   reset(){},draw(t){drawSlope(t);}},
@@ -2121,7 +2122,7 @@ L1:[
  {q:'下列工具中，属于费力杠杆的是：',opts:['用船桨划船','用羊角锤拔钉子','用天平称质量','用撬棒撬石头'],ans:0,
   exp:'船桨的动力臂比阻力臂短，费力但能省距离（桨叶划得更远）。',hint:'费力杠杆的动力臂比阻力臂短，找一找哪个工具的动力臂更短。'},
  {q:'用扁担挑两筐货物，扁担在肩上平衡。肩膀离前筐更远，说明：',opts:['前筐更重','后筐更重','两筐一样重','无法判断'],ans:1,
-  exp:'离肩膀远的一侧力臂长，承受的力小，所以前筐轻、后筐重。',hint:'F₁L₁ = F₂L₂：力臂越长，对应的力越小。'},
+  exp:'扁担平衡时 F₁L₁ = F₂L₂：离肩膀远的一侧力臂长，这一筐对扁担的拉力就小，所以前筐轻、后筐重。',hint:'F₁L₁ = F₂L₂：力臂越长，对应的力越小。'},
  {q:'用剪刀剪硬纸板，把纸板放在刀口靠近支点的位置，是为了：',opts:['减小阻力臂，更省力','增大动力臂，更省力','省距离','让刀口更锋利'],ans:0,
   exp:'纸板离支点越近，阻力臂越短，用同样大的力更容易剪断。',hint:'支点在铆钉处，纸板越靠近支点，阻力臂越短。'}
 ],
@@ -2220,7 +2221,7 @@ const APP_BY_T={
   items:[
    {img:'steelyard',name:'杆秤',cap:'提纽是支点；秤砣离提纽越远，能称的物体越重：F₁L₁ = F₂L₂。'},
    {img:'balance_scale',name:'天平',cap:'等臂杠杆：两边力臂相等，平衡时两盘物体的质量相等。'},
-   {img:'seesaw',name:'跷跷板',cap:'支点在中间；两边离支点一样远时，重的一边就下沉。'},
+   {img:'seesaw',name:'跷跷板',cap:'支点在中间；两边离支点一样远时，两边一样重才能平衡，重的一边就下沉。'},
    {img:'carrying_pole',name:'扁担挑筐',cap:'肩膀是支点；离肩远的一筐力臂长，要轻一些才能平衡。'}],
   ans:'杠杆平衡条件：<b>动力 × 动力臂 = 阻力 × 阻力臂</b>（F₁L₁ = F₂L₂）。'},
  '省力还是费力？':{t:'真实应用：哪一类杠杆？',
@@ -2260,7 +2261,7 @@ const APP_BY_T={
    {img:'door_handle',name:'门把手',cap:'手握的把手是轮，门里的方轴是轴；压下把手，门锁缩回。'},
    {img:'screwdriver',name:'螺丝刀',cap:'粗手柄是轮，细刀杆是轴；手柄越粗，拧螺丝越省力。'},
    {img:'windlass',name:'辘轳',cap:'摇柄转一圈，缠绳的轴只收一点绳；轮半径越大越省力。'}],
-  ans:'轮轴：<b>F × 轮半径 = G × 轴半径</b>；轮越大越省力，但要多转距离。'},
+  ans:'轮轴：<b>F × 轮半径 = G × 轴半径</b>；轮越大越省力，但手要走更长的距离。'},
  '斜面：坡陡好还是坡缓好？':{t:'真实应用：斜面',
   brief:'坡、螺丝、斧头……斜面就在我们身边。',
   items:[
