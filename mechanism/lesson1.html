@@ -2442,15 +2442,28 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='b'||e.key==='B'){blackout.classList.toggle('show');}
 });
 blackout.addEventListener('click',()=>blackout.classList.remove('show'));
-/* 鼠标滚轮翻页：向下滚=下一页，向上滚=上一页（节流，防触控板惯性连翻） */
-let wheelAcc=0,wheelLock=-1e9;
+/* 鼠标滚轮翻页：向下滚=下一页，向上滚=上一页
+   普通鼠标一格立即翻页，连续快速滚动每一格都生效；
+   触控板/高精度滚轮的小幅惯性滚动累计到阈值才翻一次，翻后短暂冷却防连翻 */
+let wheelAcc=0,wheelDir=0,wheelLock=-1e9,wheelLast=-1e9;
 window.addEventListener('wheel',e=>{
   if(overlay.classList.contains('show')||blackout.classList.contains('show'))return;
   e.preventDefault();
   const now=performance.now();
-  if(now-wheelLock<650){wheelAcc=0;return;}
-  wheelAcc+=e.deltaY;
-  if(Math.abs(wheelAcc)>=50){
+  let d=e.deltaY;
+  if(e.deltaMode===1)d*=40;else if(e.deltaMode===2)d*=800; // 行/页 → 像素
+  if(!d)return;
+  const dir=d>0?1:-1;
+  if(Math.abs(d)>=40){ // 普通鼠标一格：立即响应，同一格的重复事件 45ms 内合并
+    if(dir===wheelDir&&now-wheelLast<45)return;
+    wheelLast=now;wheelDir=dir;wheelAcc=0;wheelLock=now;
+    if(dir>0)next();else prev();
+    return;
+  }
+  if(now-wheelLock<320){wheelAcc=0;return;}
+  if(dir!==wheelDir){wheelAcc=0;wheelDir=dir;}
+  wheelAcc+=d;
+  if(Math.abs(wheelAcc)>=80){
     if(wheelAcc>0)next();else prev();
     wheelAcc=0;wheelLock=now;
   }
