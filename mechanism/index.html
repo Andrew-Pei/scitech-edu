@@ -45,7 +45,7 @@ body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
 /* ---------- 正文：左一句，右一图 ---------- */
 .body{position:absolute;left:64px;right:64px;top:124px;bottom:34px;z-index:2;
   display:grid;grid-template-columns:372px 1fr;gap:24px}
-.left{display:flex;flex-direction:column;min-width:0;padding-bottom:52px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.left{display:flex;flex-direction:column;min-width:0;padding-bottom:74px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .left::-webkit-scrollbar{width:6px}
 .left::-webkit-scrollbar-thumb{background:rgba(120,160,220,.28);border-radius:3px}
 .brief{font-size:26px;line-height:1.46;letter-spacing:.01em}
@@ -224,6 +224,38 @@ button.qz-opt:disabled{opacity:.5;cursor:default}
 .qz-exp{display:none;margin:6px 0 0 39px;font-size:15.5px;line-height:1.42;color:var(--muted)}
 .qz.done .qz-exp{display:block}
 .qz-exp b{color:var(--green);font-weight:600}
+
+/* ---------- 探究式教学：讨论 / 实验记录 / 实物对照 / 拓展 ---------- */
+.tag-ext{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:99px;font-size:14px;
+  font-weight:600;color:var(--gold);border:1px solid rgba(255,209,102,.45);background:rgba(255,209,102,.10);vertical-align:middle}
+.factor-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.factor{border:1px solid var(--soft);border-radius:10px;padding:8px 10px;background:rgba(120,160,220,.06);
+  cursor:pointer;display:flex;align-items:center;gap:8px;font-size:16px;color:var(--text);transition:.15s;text-align:left}
+.factor:hover{border-color:var(--blue);background:#1b2d4d}
+.factor.sel{border-color:var(--cyan);background:rgba(55,226,213,.12);color:var(--cyan)}
+.factor .dot{width:15px;height:15px;flex:none;border-radius:4px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px}
+.factor.sel .dot{border-color:var(--cyan);background:rgba(55,226,213,.18)}
+.slider-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.slider-grid .part{padding:6px 10px}
+.slider-grid .part b{font-size:16px}
+.slider-grid .part span{margin-top:1px}
+.slider-grid input[type=range]{height:20px}
+.lab-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;
+  background:rgba(8,14,28,.55);border:1px solid var(--soft);border-radius:9px;overflow:hidden}
+.lab-table th,.lab-table td{padding:5px 3px;text-align:center;border-bottom:1px solid rgba(120,160,220,.14)}
+.lab-table th{color:var(--cyan);font-weight:600;background:rgba(55,226,213,.07);font-size:12.5px}
+.lab-table td{color:var(--text)}
+.lab-table tr:last-child td{border-bottom:none}
+.lab-table tr.hi td{color:var(--green);background:rgba(126,231,135,.07)}
+.lab-empty{padding:9px;text-align:center;color:var(--muted);font-size:14.5px;border:1px dashed var(--soft);border-radius:9px}
+.lab-note{font-size:14.5px;line-height:1.5;color:var(--muted);border:1px solid rgba(255,209,102,.32);
+  background:rgba(255,209,102,.06);border-radius:11px;padding:8px 11px}
+.lab-note b{color:var(--gold)}
+.lab-note .lab-toggle{margin-top:6px;padding:5px 11px;font-size:14px;border-radius:8px}
+.lab-note pre{margin:7px 0 0;white-space:pre-wrap;font-family:inherit;color:var(--text);font-size:14px;line-height:1.55}
+.lab-note pre:empty{display:none}
+
+
 </style>
 </head>
 <body>
@@ -1159,27 +1191,22 @@ function buildS3(){
   const ropeL=makeRope(0.42,{rep:5}),ropeR=makeRope(0.42,{rep:5});sc.add(ropeL,ropeR);
   const arrowL=retargetArrow(arrow3(sc,0,0,0,0,1,0,0xff6b7a,{r:0.8,head:3.2,hr:2.0}),0.8,3.2,2.0);
   const arrowR=retargetArrow(arrow3(sc,0,0,0,0,1,0,0x7ee787,{r:0.8,head:3.2,hr:2.0}),0.8,3.2,2.0);
-  let curTilt=0,stTxt='',stCol=COL.text,M1v=80,M2v=80,F1v=40,L1v=2,dragX0=0;
+  let curTilt=0,stTxt='',stCol=COL.text,M1v=80,M2v=80,F1v=40,L1v=2,F2v=40,L2v=2;
+  function recordExp(F2,L2,F1,L1,M2,M1){
+    if(S.locked)return;
+    if(!Array.isArray(S.table))S.table=[];
+    if(S.table.some(r=>r.F2===F2&&r.L2===L2&&r.F1===F1&&r.L1===L1))return;
+    if(S.table.length>=6)return;
+    if(Tnow-(S.lastRecT||0)<0.35)return;
+    S.table.push({F2,L2,F1,L1,M2,M1});S.lastRecT=Tnow;
+    fb('✓ 第 '+S.table.length+' 组平衡数据已记入表格 · 再换一组试试','good');
+    const box=document.getElementById('labTable');if(box)box.innerHTML=expTableInner();
+  }
   return {
     scene:sc,cam:St.cam,
-    drag:{
-      min:1,max:6,cursor:'ew-resize',
-      cur(){return L1v;},
-      hit(x,y,S){
-        const p=projPt(St.cam,wR.position.x,wR.position.y,0);
-        if(Math.abs(x-p[0])<=52&&y>=p[1]-145&&y<=p[1]+58){dragX0=x;return 'weight';}
-        return null;
-      },
-      move(d0,dy,mode,x,y,S){
-        const a=projPt(St.cam,0,pivotY,0),b=projPt(St.cam,sp,pivotY,0);
-        const stepPx=Math.max(6,Math.abs(b[0]-a[0]));
-        const nl=clamp(Math.round(d0+(x-dragX0)/stepPx),1,6);
-        S.L1=nl;const el=document.getElementById('L1');if(el)el.value=nl;
-        return nl;
-      }
-    },
     update(t,dt,S){
-      const F1=S.F1||40,L1=S.L1||2,F2=40,L2=2;
+      const F1=S.F1!=null?S.F1:40,L1=S.L1!=null?S.L1:2;
+      const F2=S.F2!=null?S.F2:40,L2=S.L2!=null?S.L2:2;
       const M1=F1*L1,M2=F2*L2;
       const bal=M2===M1;
       const target=-clamp((M1-M2)*0.011,-0.22,0.22)+(bal?Math.sin(t*0.9)*0.016:0);
@@ -1196,16 +1223,16 @@ function buildS3(){
       ropeR.userData.set([V3(aR[0],aR[1],0),V3(aR[0],topR+0.05,0)],false);
       placeVArrow(arrowL,aL[0],aL[1]+15.2,aL[1]+1.5,3.9);
       placeVArrow(arrowR,aR[0],aR[1]+15.2,aR[1]+1.5,3.9);
-      label('40 N',aL[0],cyL,0,{col:COL.red,size:15,dx:-66,dy:4});
+      label(F2+' N',aL[0],cyL,0,{col:COL.red,size:15,dx:-66,dy:4});
       label(F1+' N',aR[0],cyR,0,{col:COL.green,size:15,dx:66,dy:4});
-      if(bal){stTxt='✓ 平衡了！';stCol=COL.green;}
+      if(bal){stTxt='✓ 平衡了！';stCol=COL.green;recordExp(F2,L2,F1,L1,M2,M1);}
       else if(M2>M1){stTxt='阻力 × 阻力臂 大 · 杠杆向左倾';stCol=COL.red;}
       else{stTxt='动力 × 动力臂 大 · 杠杆向右倾';stCol=COL.gold;}
-      M1v=M1;M2v=M2;F1v=F1;L1v=L1;
+      M1v=M1;M2v=M2;F1v=F1;L1v=L1;F2v=F2;L2v=L2;
     },
     overlay(S){
       ov2d(stTxt,W/2,34,20,stCol,'center',700);
-      ov2d('阻力 × 阻力臂 = 40 × 2 = '+M2v,180,458,16,COL.red,'center',700);
+      ov2d('阻力 × 阻力臂 = '+F2v+' × '+L2v+' = '+M2v,180,458,16,COL.red,'center',700);
       ov2d('动力 × 动力臂 = '+F1v+' × '+L1v+' = '+M1v,580,458,16,COL.green,'center',700);
     }
   };
@@ -1265,6 +1292,90 @@ function buildS4(){
           ov2d(col.ex,p[0],p[1]+26,12.5,COL.muted,'center',500);
         }
       });
+    }
+  };
+}
+
+/* ---------------- 拓展 1：双杠杆（两级串联） ---------------- */
+function buildS13(){
+  const St=studio([0,38,136],[0,17,0],{fov:34,shadow:90,keyX:45,keyY:155,keyZ:145});
+  const sc=St.scene;
+  sc.add(rbox(102,1.6,14,0.5,MAT.woodDark,0,0.8,0));
+  function support(x,h){
+    const p=prism([[-3.6,0],[3.6,0],[0,h]],8,MAT.woodDark);p.position.set(x,1.6,0);sc.add(p);
+    sc.add(rbox(3.2,0.8,8.6,0.25,MAT.steel,x,1.6+h+0.4,0));
+  }
+  support(-24,17);support(16,10);
+  const p1Y=1.6+17+0.8+1.1,p2Y=1.6+10+0.8+1.1;
+  const L1=new THREE.Group();L1.position.set(-24,p1Y,0);sc.add(L1);
+  L1.add(rbox(34,2.2,5,0.5,MAT.woodLight,0,0,0));
+  const pin1=cyl(0.85,0.85,5.6,MAT.steel,16);pin1.rotation.x=Math.PI/2;L1.add(pin1);
+  const L2=new THREE.Group();L2.position.set(16,p2Y,0);sc.add(L2);
+  L2.add(rbox(44,2.2,5,0.5,MAT.woodLight,0,0,0));
+  const pin2=cyl(0.85,0.85,5.6,MAT.steel,16);pin2.rotation.x=Math.PI/2;L2.add(pin2);
+  const w1=makeWeight(3.3,1.6,MAT.redPaint),w2=makeWeight(4.4,1.9,MAT.greenPaint);sc.add(w1,w2);
+  const rp1=makeRope(0.34,{rep:4}),rp2=makeRope(0.34,{rep:4});sc.add(rp1,rp2);
+  const ar1=retargetArrow(arrow3(sc,0,0,0,0,1,0,0x7ee787,{r:0.7,head:2.8,hr:1.8}),0.7,2.8,1.8);
+  const ar2=retargetArrow(arrow3(sc,0,0,0,0,1,0,0xffd166,{r:0.7,head:2.8,hr:1.8}),0.7,2.8,1.8);
+  return {scene:sc,cam:St.cam,
+    update(t){
+      const th1=Math.sin(t*0.85)*0.07;L1.rotation.z=th1;
+      const c1=Math.cos(th1),s1=Math.sin(th1);
+      const ax=-24-16*c1,ay=p1Y-16*s1-1.1*c1,top1=ay-2.0;
+      w1.position.set(ax,top1-w1.userData.top,0);
+      rp1.userData.set([V3(ax,ay,0),V3(ax,top1+0.05,0)],false);
+      placeVArrow(ar1,ax,ay+12,ay+0.6,0);
+      const px=-24+16*c1,py=p1Y+16*s1+1.1*c1;
+      const th2=clamp((py-(p2Y+2.0))/20,-0.22,0.22);L2.rotation.z=th2;
+      const c2=Math.cos(th2),s2=Math.sin(th2);
+      const bx=16-20*c2+1.1*s2,by=p2Y-20*s2-1.1*c2;
+      placeVArrow(ar2,px,py+10,py+0.6,0);
+      const gx=16+20*c2+1.1*s2,gy=p2Y+20*s2+1.1*c2,top2=gy-2.0;
+      w2.position.set(gx,top2-w2.userData.top,0);
+      rp2.userData.set([V3(gx,gy,0),V3(gx,top2+0.05,0)],false);
+    },
+    overlay(S){
+      ov2d('第一级杠杆',190,44,17,COL.cyan,'center',700);
+      ov2d('第二级杠杆',565,44,17,COL.cyan,'center',700);
+      const p1=projPt(St.cam,-24,1.6+17,0),p2=projPt(St.cam,16,1.6+10,0);
+      ov2d('支点 O₁',p1[0],p1[1]+30,14,COL.muted,'center',500);
+      ov2d('支点 O₂',p2[0],p2[1]+30,14,COL.muted,'center',500);
+      if(S.ansOn)ov2d('传力点：第一级的输出 → 第二级的动力 · 省力倍数相乘',W/2,H-20,15,COL.gold,'center',600);
+    }
+  };
+}
+
+/* ---------------- 拓展 2：轮轴（变形杠杆） ---------------- */
+function buildS14(){
+  const St=studio([0,34,118],[0,20,0],{fov:32,shadow:80,keyX:60,keyY:150,keyZ:120});
+  const sc=St.scene;
+  sc.add(rbox(46,1.8,16,0.5,MAT.woodDark,0,0.9,0));
+  sc.add(rbox(2.6,26,2.6,0.5,MAT.wood,-12,13,-2));
+  sc.add(rbox(2.6,26,2.6,0.5,MAT.wood,12,13,-2));
+  sc.add(rbox(28,2.4,3,0.5,MAT.woodDark,0,25,-2));
+  const spin=new THREE.Group();spin.position.set(0,20,0);sc.add(spin);
+  const R=10.2,r=3.0;
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(R,0.95,12,48),MAT.woodLight);wheel.castShadow=true;spin.add(wheel);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;spin.add(rod(0,0,0,R*Math.cos(a),R*Math.sin(a),0,0.42,MAT.woodLight,10));}
+  const hub=cyl(1.5,1.5,3.6,MAT.brass,20);hub.rotation.x=Math.PI/2;spin.add(hub);
+  const drum=cyl(r,r,6.6,MAT.steelDark,28);drum.rotation.x=Math.PI/2;drum.position.z=4.2;spin.add(drum);
+  spin.add(rod(R,0,0,R,0,3.4,0.62,MAT.brass,12));
+  const w=makeWeight(3.5,1.7,MAT.redPaint);sc.add(w);
+  const rope=makeRope(0.4,{rep:12});sc.add(rope);
+  const ar=retargetArrow(arrow3(sc,0,0,0,0,1,0,0x7ee787,{r:0.7,head:2.8,hr:1.8}),0.7,2.8,1.8);
+  return {scene:sc,cam:St.cam,
+    update(t){
+      const th=Math.sin(t*0.8)*0.42;spin.rotation.z=th;
+      const hx=R*Math.cos(th),hy=R*Math.sin(th);
+      placeVArrow(ar,hx,20+hy+12,20+hy+0.6,0);
+      const by=8.5-th*r;w.position.set(r,by,4.2);
+      rope.userData.set([V3(r,20+1.5,4.2),V3(r,by+w.userData.top,4.2)],false);
+    },
+    overlay(S){
+      const c=projPt(St.cam,0,20,0);
+      ov2d('轮半径 R = 动力臂',c[0]-96,c[1]-96,15,COL.green,'center',600);
+      ov2d('轴半径 r = 阻力臂',c[0]+112,c[1]+72,15,COL.orange,'center',600);
+      if(S.ansOn)ov2d('F × R = G × r —— 轮轴是能连续转动的杠杆',W/2,H-20,16,COL.gold,'center',600);
     }
   };
 }
@@ -2028,36 +2139,100 @@ function bikeGearHTML(){
 }
 function fb(s,cls){const e=$('fb');e.textContent=s||'';e.className='fb'+(cls?' '+cls:'');}
 
+/* ---------------- 探究式教学组件：引入 / 猜想 / 实验记录 / 实物对照 ---------------- */
+const FACTORS=[
+  {id:'F',t:'两边力的大小'},
+  {id:'L',t:'离支点的距离'},
+  {id:'O',t:'支点的位置'},
+  {id:'W',t:'杠杆本身的轻重'}
+];
+function introHTML(){
+  const items=[
+    {img:'crowbar',name:'撬棍撬石头',cap:'垫上一块小石头，就能撬起大石头'},
+    {img:'claw_hammer',name:'羊角锤拔钉',cap:'锤爪顶住木板，一扳就拔出钉子'},
+    {img:'balance_scale',name:'天平',cap:'两边一样长，两边一样重才平'},
+    {img:'steelyard',name:'杆秤',cap:'秤砣往外挪，能称更重的东西'}];
+  return '<div class="appgrid n4">'+items.map(it=>
+    '<div class="step appcard" data-part="ctl"><div class="ph"><img src="'+IMG[it.img]+'" alt="'+it.name+'"></div>'+
+    '<div class="tx"><div class="nm">'+it.name+'</div><div class="cap">'+it.cap+'</div></div></div>').join('')+'</div>';
+}
+const INTRO={k:'引入 · 生活中的杠杆',unit:'L1',app:1,scene:-1,t:'生活中的杠杆',
+  brief:['<em>看一看</em>：这些工具你用过吗？它们分别在帮我们做什么？',
+         '<em>议一议</em>：它们有什么共同点？先和同桌说一说，暂时不急着下定义。'],
+  ctrls:()=>introHTML(),
+  ans:'它们都是<b>一根硬棒，在力的作用下能绕一个固定点转动</b>——这就是<b>杠杆</b>。天平、杆秤就是最典型的杠杆。',
+  reset(){},draw(){}};
+function factorHTML(){
+  return '<div class="part q"><b>先讨论：哪些因素会影响平衡？</b><span>勾选你们的猜想，可多选</span></div>'+
+    '<div class="factor-grid">'+FACTORS.map(f=>
+      '<button class="factor" data-act="factor" data-f="'+f.id+'"><span class="dot"></span>'+f.t+'</button>').join('')+'</div>';
+}
+function expCtrlHTML(){
+  return '<div class="slider-grid">'+
+    '<div class="part"><b>阻力 F₂</b><span><input type="range" id="F2" min="10" max="80" step="5" value="40"></span></div>'+
+    '<div class="part"><b>阻力臂 L₂</b><span><input type="range" id="L2" min="1" max="6" step="1" value="2"></span></div>'+
+    '<div class="part"><b>动力 F₁</b><span><input type="range" id="F1" min="10" max="80" step="5" value="40"></span></div>'+
+    '<div class="part"><b>动力臂 L₁</b><span><input type="range" id="L1" min="1" max="6" step="1" value="2"></span></div>'+
+    '</div>';
+}
+function expTableInner(){
+  const rows=(S.table||[]).map((r,i)=>
+    '<tr class="'+(i===(S.table.length-1)?'hi':'')+'"><td>'+r.F2+'</td><td>'+r.L2+'</td><td>'+r.F1+'</td><td>'+r.L1+'</td><td>'+r.M2+'</td><td>'+r.M1+'</td></tr>').join('');
+  return (rows?
+    '<table class="lab-table"><thead><tr><th>F₂/N</th><th>L₂/格</th><th>F₁/N</th><th>L₁/格</th><th>F₂L₂</th><th>F₁L₁</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    :'<div class="lab-empty">调一调，让杠杆达到一次平衡，数据会自动记在这里</div>')+
+    ((S.table||[]).length?'<div class="minirow"><button class="mini" data-act="clearTable">清空重做</button></div>':'');
+}
+function expTableHTML(){return '<div class="part" style="padding:8px 10px"><b>实验记录表（平衡时自动记录）</b><div style="margin-top:5px" id="labTable">'+expTableInner()+'</div></div>';}
+function realLabInner(){
+  return (S.labOpen?'<pre>1. 把杠杆尺中点支起，先调平；\n2. 左侧挂 2 个钩码在距支点 2 格处；\n3. 右侧只挂 1 个钩码，移到几格才能平衡？\n4. 换不同的钩码数与格数，重复 2～3 次，记录 F₂、L₂、F₁、L₁。</pre>':'');
+}
+function realLabHTML(){
+  return '<div class="lab-note"><b>实物对照</b>：网页模拟 ≠ 真实实验。用杠杆尺 + 钩码亲手调平一次，记下真实数据，再和表格对照。'+
+    '<div><button class="lab-toggle" data-act="labToggle">'+(S.labOpen?'收起做法':'展开实物实验做法')+'</button></div>'+
+    '<span id="labNote">'+realLabInner()+'</span></div>';
+}
+function updateFactorBtns(){
+  document.querySelectorAll('#controls [data-act=factor]').forEach(b=>{
+    const on=(S.factors||[]).indexOf(b.dataset.f)>=0;
+    b.classList.toggle('sel',on);b.querySelector('.dot').textContent=on?'✓':'';});
+}
+
 const steps=[
- {k:'第 1 站 · 认识机械',unit:'L1',t:'什么是机械？',
-  brief:['观察右边的四种装置，找一找它们的共同点。'],
-  ctrls:['<div class="part slim"><b>杠杆</b><span>绕支点转动 · 撬棍、跷跷板</span></div>',
-         '<div class="part slim"><b>滑轮</b><span>绕轴转动 · 旗杆、起重机</span></div>',
-         '<div class="part slim"><b>轮轴</b><span>轮带轴转 · 方向盘、门把手</span></div>',
-         '<div class="part slim"><b>斜面</b><span>倾斜的面 · 盘山公路、坡道</span></div>'],
-  ans:'能帮我们省力、改变用力方向或让工作更方便的装置叫<b>机械</b>。杠杆、滑轮、轮轴、斜面，都是生活中常见的<b>简单机械</b>。',
-  reset(){},draw(){drawMachines();}},
- {k:'第 2 站 · 杠杆五要素',unit:'L1',t:'杠杆的五要素',
-  brief:['一根硬棒在<b>力的作用</b>下能绕固定点转动，就是杠杆。',
-         '点一点按钮：杠杆有<b>哪五个要素</b>？'],
-  ctrls:'<div class="row"><button data-act="hl" data-w="fulcrum">支点</button>'+
-        '<button data-act="hl" data-w="effort">动力</button>'+
-        '<button data-act="hl" data-w="load">阻力</button>'+
-        '<button data-act="hl" data-w="armE">动力臂</button>'+
-        '<button data-act="hl" data-w="armL">阻力臂</button>'+
-        '<button data-act="hl" data-w="none">全部显示</button></div>',
-  ans:'杠杆五要素：<b>支点、动力、阻力、动力臂、阻力臂</b>。力臂 = 支点到力的作用线的垂直距离。',
-  reset(){S.hl='none';},draw(){drawLeverParts();}},
- {k:'第 3 站 · 杠杆平衡',unit:'L1',t:'杠杆怎样保持平衡？',
-  brief:['<em>试一试</em>：拖绿色重物或滑块，把动力臂调长、动力调小，用更小的力撬起 40 N 的重物。'],
-  ctrls:['<div class="part"><b>动力 F₁</b><span><input type="range" id="F1" min="10" max="80" step="5" value="40"></span></div>',
-         '<div class="part"><b>动力臂 L₁</b><span><input type="range" id="L1" min="1" max="6" step="1" value="2"></span></div>'],
-  ans:'杠杆的平衡条件：<b>动力 × 动力臂 = 阻力 × 阻力臂</b>（F₁L₁ = F₂L₂）。阻力和阻力臂不变时，动力臂越长，需要的动力越小、越省力。',
-  reset(){},draw(){drawBalance();}},
- {k:'第 4 站 · 三类杠杆',unit:'L1',t:'省力还是费力？',
-  brief:'给下面的工具分分类：选出它是<b>省力</b>、<b>费力</b>还是<b>等臂</b>。',
+ {k:'第 1 站 · 从特例切入',unit:'L1',t:'从天平、杆秤说起：哪些因素会影响平衡？',
+  brief:['先以<b>天平或杆秤</b>为特例：它们为什么能平？',
+         '<em>先讨论</em>：哪些因素会影响杠杆平衡？勾选猜想，再点按钮给要素命名。'],
+  ctrls:[factorHTML(),
+         '<div class="row"><button data-act="hl" data-w="fulcrum">支点</button>'+
+         '<button data-act="hl" data-w="effort">动力</button>'+
+         '<button data-act="hl" data-w="load">阻力</button>'+
+         '<button data-act="hl" data-w="armE">动力臂</button>'+
+         '<button data-act="hl" data-w="armL">阻力臂</button>'+
+         '<button data-act="hl" data-w="none">全部显示</button></div>'],
+  ans:'影响平衡的关键：<b>力的大小</b>与<b>离支点的距离</b>。给它们取名：支点、动力、阻力、动力臂、阻力臂；力臂 = 支点到力的作用线的垂直距离。',
+  reset(){S.hl='none';S.factors=[];},draw(){drawLeverParts();}},
+ {k:'第 2 站 · 探究平衡条件',unit:'L1',t:'探究：怎样让杠杆达到平衡？',
+  brief:['<em>先猜想</em>：改变力的大小、离支点的距离，杠杆会怎样倾斜？',
+         '<em>再实验</em>：调四个滑块，让杠杆<b>平衡一次</b>，数据自动记入表格；从表格里找规律。'],
+  ctrls:()=>[expCtrlHTML(),expTableHTML(),realLabHTML()],
+  ans:'看表格里每组平衡数据：<b>动力 × 动力臂 = 阻力 × 阻力臂</b>（F₁L₁ = F₂L₂）。这就是杠杆的平衡条件。',
+  reset(){S.table=[];S.labOpen=false;S.locked=true;},draw(){drawBalance();}},
+ {k:'拓展 1 · 双杠杆',unit:'L1',ext:1,t:'拓展 · 双杠杆',
+  brief:['一根杠杆不够省力？把两根接起来试试。',
+         '<em>观察</em>：第一根杠杆的「输出」，怎样变成第二根杠杆的「动力」？'],
+  ctrls:'<div class="part q"><b>想一想</b><span>为什么两根杠杆串联起来会更省力？生活中哪里见过？</span></div>',
+  ans:'<b>双杠杆</b>：第一级杠杆撬动第二级，省力效果<b>叠加</b>（总省力倍数 = 两级倍数相乘）。指甲剪、复合杠杆工具里都有它。',
+  reset(){},draw(){drawDoubleLever();}},
+ {k:'拓展 2 · 轮轴',unit:'L1',ext:1,t:'拓展 · 轮轴（变形杠杆）',
+  brief:['方向盘、门把手看起来不像「棒」，其实也是杠杆。',
+         '<em>找一找</em>：它的<b>支点、动力臂、阻力臂</b>分别在哪里？'],
+  ctrls:'<div class="part q"><b>观察</b><span>轮半径 R 就是动力臂，轴半径 r 就是阻力臂，杆子绕轴心一直转。</span></div>',
+  ans:'<b>轮轴是能连续转动的杠杆</b>：支点在轴心，F × R = G × r；轮越大（动力臂越长）越省力。',
+  reset(){},draw(){drawWheelAxle();}},
+ {k:'拓展 3 · 杠杆分类',unit:'L1',ext:1,t:'拓展 · 杠杆分类',
+  brief:'用平衡条件比一比 <b>动力臂 L₁</b> 和 <b>阻力臂 L₂</b>：给下面的工具分分类。',
   ctrls:classifyHTML,
-  ans:'动力臂比阻力臂<b>长</b> → 省力杠杆；<b>相等</b> → 等臂杠杆；<b>短</b> → 费力杠杆。',
+  ans:'L₁ > L₂ → <b>省力杠杆</b>（费距离）；L₁ = L₂ → <b>等臂杠杆</b>；L₁ < L₂ → <b>费力杠杆</b>（省距离）。',
   reset(){S.done={};S.score=0;fb('');},draw(){drawClassify();}},
  {k:'第 5 站 · 定滑轮',unit:'L2',t:'定滑轮：省力吗？',
   brief:['定滑轮的轴<b>固定</b>不动。向下拉绳，观察重物往哪走、用力的方向。'],
@@ -2113,18 +2288,18 @@ const steps=[
 /* ========================= 随堂练习 ========================= */
 const QUIZ_DATA={
 L1:[
- {q:'用撬棒撬起大石头时，撬棒绕着哪个点转动？',opts:['手握的位置','撬棒垫小石块的位置','石头顶上','撬棒的中点'],ans:1,
-  exp:'杠杆绕着转动的固定点叫支点，这里垫小石块的位置就是支点。',hint:'杠杆绕着转动的那个固定点叫什么？'},
- {q:'杠杆的「力臂」指的是：',opts:['支点到力的作用点的距离','支点到力的作用线的垂直距离','杠杆的总长度','支点到杠杆中点的距离'],ans:1,
-  exp:'力臂是支点到力的作用线的垂直距离，不是支点到作用点的距离。',hint:'把力的作用线延长，再从支点向它作垂线。'},
- {q:'杠杆平衡时，动力臂是阻力臂的 3 倍，阻力为 60 N，动力应为：',opts:['20 N','60 N','180 N','30 N'],ans:0,
-  exp:'由 F₁L₁ = F₂L₂ 得 F₁ = 60 N × L₂ ÷ 3L₂ = 20 N，动力臂越长越省力。',hint:'F₁L₁ = F₂L₂：动力臂是 3 倍，动力就是阻力的 1/3。'},
- {q:'下列工具中，属于费力杠杆的是：',opts:['用船桨划船','用羊角锤拔钉子','用天平称质量','用撬棒撬石头'],ans:0,
-  exp:'船桨的动力臂比阻力臂短，费力但能省距离（桨叶划得更远）。',hint:'费力杠杆的动力臂比阻力臂短，找一找哪个工具的动力臂更短。'},
+ {q:'菜市场的杆秤称重时，把秤砣往远离提纽的方向挪，才重新平衡。这说明：',opts:['称的物体更重了','称的物体更轻了','秤砣变轻了','无法判断'],ans:0,
+  exp:'提纽是支点；秤砣离支点越远，动力臂越长，能平衡更重的货物：F₁L₁ = F₂L₂。',hint:'想想平衡条件：秤砣的力臂变长，它能平衡的物体会怎样变？'},
+ {q:'跷跷板上，40 kg 的同学坐在离支点 2 格处，20 kg 的同学要坐几格才能平衡？',opts:['1 格','2 格','4 格','怎么坐都不行'],ans:2,
+  exp:'40 × 2 = 20 × L，得 L = 4 格：轻的同学要坐得离支点更远。',hint:'两边「体重 × 离支点的格数」相等才平衡。'},
  {q:'用扁担挑两筐货物，扁担在肩上平衡。肩膀离前筐更远，说明：',opts:['前筐更重','后筐更重','两筐一样重','无法判断'],ans:1,
-  exp:'扁担平衡时 F₁L₁ = F₂L₂：离肩膀远的一侧力臂长，这一筐对扁担的拉力就小，所以前筐轻、后筐重。',hint:'F₁L₁ = F₂L₂：力臂越长，对应的力越小。'},
+  exp:'离肩膀远的一侧力臂长，承受的力小，所以前筐轻、后筐重。',hint:'F₁L₁ = F₂L₂：力臂越长，对应的力越小。'},
  {q:'用剪刀剪硬纸板，把纸板放在刀口靠近支点的位置，是为了：',opts:['减小阻力臂，更省力','增大动力臂，更省力','省距离','让刀口更锋利'],ans:0,
-  exp:'纸板离支点越近，阻力臂越短，用同样大的力更容易剪断。',hint:'支点在铆钉处，纸板越靠近支点，阻力臂越短。'}
+  exp:'纸板离支点越近，阻力臂越短，用同样大的力更容易剪断。',hint:'支点在铆钉处，纸板越靠近支点，阻力臂越短。'},
+ {q:'厨房里的开瓶器、羊角锤、筷子、镊子，哪一组都是省力杠杆？',opts:['开瓶器和羊角锤','筷子和镊子','开瓶器和筷子','羊角锤和镊子'],ans:0,
+  exp:'开瓶器、羊角锤的动力臂比阻力臂长，省力；筷子、镊子动力臂短，费力但动作灵活。',hint:'比较动力臂与阻力臂：谁更长谁就省力。'},
+ {q:'工地上用撬棍撬大石头，想更省力，最有效的做法是：',opts:['换更长的撬棍，并把垫石靠近石头','把手握得离垫石更近','把垫石移得离石头更远','站到石头上往下压'],ans:0,
+  exp:'长撬棍增大动力臂，垫石靠近石头缩短阻力臂，两边都让 F₁L₁ 更容易达到 F₂L₂。',hint:'F₁L₁ = F₂L₂：想让 F₁ 变小，就增大 L₁ 或减小 L₂。'}
 ],
 L2:[
  {q:'旗杆顶端的定滑轮把国旗升起 10 m，绳子自由端向下拉动的距离是：',opts:['5 m','10 m','20 m','2.5 m'],ans:1,
@@ -2185,9 +2360,9 @@ function qzClick(b){
   }
 }
 const QUIZ=[
- {k:'随堂练习 · 杠杆',unit:'L1',quiz:1,t:'随堂练习：杠杆',ctrls:()=>quizHTML('L1'),
-  brief:'学完杠杆，来做 6 道小题检验一下。<em>点选</em>你认为正确的选项，答对会给出解析。',
-  ans:'本课要点：杠杆平衡条件 <b>F₁L₁ = F₂L₂</b>；动力臂比阻力臂长 → 省力，短 → 费力，相等 → 等臂。',
+ {k:'随堂练习 · 杠杆',unit:'L1',quiz:1,t:'随堂练习：把结论用到生活里',ctrls:()=>quizHTML('L1'),
+  brief:'杆秤、跷跷板、扁担、剪刀……<em>用平衡条件</em>解释身边的情境（不一定是标准题图）。点选你认为正确的选项。',
+  ans:'本课要点：杠杆平衡条件 <b>F₁L₁ = F₂L₂</b>；力臂越长，对应的力越小。先找支点，再看力与力臂。',
   reset(){S.done={};S.score=0;},draw(){}},
  {k:'随堂练习 · 滑轮与轮轴',unit:'L2',quiz:1,t:'随堂练习：滑轮与轮轴',ctrls:()=>quizHTML('L2'),
   brief:'定滑轮、动滑轮、滑轮组、轮轴，来做 6 道小题检验一下。<em>点选</em>你认为正确的选项。',
@@ -2209,23 +2384,23 @@ const APP_BY_T={
    {img:'steering',name:'汽车方向盘',cap:'<b>轮轴</b>：手转大轮，带动下面的转向轴转动。'},
    {img:'mountain_road',name:'盘山公路',cap:'<b>斜面</b>：公路绕着山一圈圈盘旋，坡变缓，车更省力。'}],
   ans:'杠杆、滑轮、轮轴、斜面——再复杂的机械，也常由这些<b>简单机械</b>组合而成。'},
- '杠杆的五要素':{t:'真实应用：杠杆的五要素',
+ '从天平、杆秤说起：哪些因素会影响平衡？':{t:'真实应用：找一找杠杆的五要素',
   brief:'用羊角锤、开瓶器、撬棍时，<b>支点、动力、阻力</b>分别在哪里？',
   items:[
-   {img:'claw_hammer',name:'羊角锤拔钉',cap:'<b>支点</b>：锤头抵在木板上的那一点，锤爪钩住钉子；<b>动力</b>：手握锤柄向后用力；<b>阻力</b>：钉子被拔出的力。'},
+   {img:'claw_hammer',name:'羊角锤拔钉',cap:'<b>支点</b>：锤爪钩住钉帽、顶在木板上；<b>动力</b>：手握锤柄向后用力；<b>阻力</b>：钉子被拔出的力。'},
    {img:'bottle_opener',name:'开瓶器开瓶盖',cap:'<b>支点</b>：开瓶器前端顶住瓶盖边缘的那一点；手握柄抬起是动力，瓶盖被撬起是阻力。'},
    {img:'crowbar',name:'撬棍撬石',cap:'<b>支点</b>：垫在撬棍下的小石头；手压棍端是动力，石头压棍是阻力。动力臂 > 阻力臂，省力。'}],
   ans:'找五要素：先找<b>支点</b>，再找<b>动力</b>和<b>阻力</b>，最后看支点到力的作用线的距离——<b>力臂</b>。'},
- '杠杆怎样保持平衡？':{t:'真实应用：杠杆的平衡',
-  brief:'杆秤、天平、跷跷板、扁担——它们是怎样保持平衡的？',
+ '探究：怎样让杠杆达到平衡？':{t:'真实应用：用平衡条件解释生活',
+  brief:'杆秤、天平、跷跷板、扁担——<em>先猜一猜</em>怎样才平衡，再用 F₁L₁ = F₂L₂ 验证。',
   items:[
    {img:'steelyard',name:'杆秤',cap:'提纽是支点；秤砣离提纽越远，能称的物体越重：F₁L₁ = F₂L₂。'},
    {img:'balance_scale',name:'天平',cap:'等臂杠杆：两边力臂相等，平衡时两盘物体的质量相等。'},
-   {img:'seesaw',name:'跷跷板',cap:'支点在中间；两边离支点一样远时，两边一样重才能平衡，重的一边就下沉。'},
+   {img:'seesaw',name:'跷跷板',cap:'支点在中间；重的一边要坐得离支点更近，轻的一边坐得更远。'},
    {img:'carrying_pole',name:'扁担挑筐',cap:'肩膀是支点；离肩远的一筐力臂长，要轻一些才能平衡。'}],
-  ans:'杠杆平衡条件：<b>动力 × 动力臂 = 阻力 × 阻力臂</b>（F₁L₁ = F₂L₂）。'},
- '省力还是费力？':{t:'真实应用：哪一类杠杆？',
-  brief:'认一认这六种工具，判断它们属于哪一类杠杆。',
+  ans:'生活里先找<b>支点</b>，再比较「力 × 力臂」：<b>F₁L₁ = F₂L₂</b> 时就平衡。'},
+ '拓展 · 杠杆分类':{t:'真实应用：哪一类杠杆？',
+  brief:'认一认这六种工具，用 <b>L₁ 与 L₂ 的大小</b>判断它们属于哪一类杠杆。',
   items:[
    {img:'bottle_opener',name:'开瓶器 · 省力',cap:'动力臂比阻力臂长 → 省力'},
    {img:'hammer',name:'羊角锤 · 省力',cap:'拔钉时动力臂长 → 省力'},
@@ -2297,8 +2472,8 @@ function appHTML(a){
     '<div class="tx"><div class="nm">'+it.name+'</div><div class="cap">'+it.cap+'</div></div></div>').join('')+'</div>';
 }
 
-/* 页面顺序：每学完一个单元（4 站）紧接一组随堂练习 */
-const PAGES=[];
+/* 页面顺序：生活杠杆引入 → 每站与真实应用 → 随堂练习 */
+const PAGES=[INTRO];
 (function(){
   let lastU=null;
   const pushQ=u=>{const q=QUIZ.find(x=>x.unit===u);if(q){q.scene=-1;PAGES.push(q);}};
@@ -2366,7 +2541,7 @@ function go(i){
   if(cur<0||cur===N)S={};
   if(cur>=0&&cur<N){
     const p=PAGES[cur];
-    $('title').innerHTML=p.t;
+    $('title').innerHTML=p.t+(p.ext?'<span class="tag-ext">若有时间 · 拓展</span>':'');
     const bs=Array.isArray(p.brief)?p.brief:[p.brief];
     $('brief').innerHTML=bs.filter(x=>x).map((x,i)=>'<p class="step bsub" data-part="'+(i===0?'q':'hint')+'">'+x+'</p>').join('');
     if(p.app){
@@ -2378,7 +2553,7 @@ function go(i){
     }
     $('answer').innerHTML=p.ans||'';
     S={};fb('');p.reset();syncRanges();
-    updateHlButtons();updateGearButtons();
+    updateHlButtons();updateGearButtons();updateFactorBtns();
     revealNext(); // 标题立即显示
   }else if(cur===N){
     document.querySelectorAll('.end .step').forEach(e=>e.classList.add('on'));
@@ -2480,6 +2655,23 @@ $('controls').addEventListener('click',e=>{
   if(act==='qz'){qzClick(b);}
   else if(act==='hl'){S.hl=b.dataset.w;updateHlButtons();}
   else if(act==='ans'){ansClick(b);}
+  else if(act==='factor'){
+    S.factors=S.factors||[];
+    const f=b.dataset.f,i=S.factors.indexOf(f);
+    if(i>=0)S.factors.splice(i,1);else S.factors.push(f);
+    updateFactorBtns();
+    const names=S.factors.map(id=>(FACTORS.find(x=>x.id===id)||{}).t).filter(Boolean);
+    fb(names.length?'猜想已记下：'+names.join('、')+'。接下来用实验逐个验证。':'已取消选择，再和同桌讨论一下',names.length?'ok':'');
+  }
+  else if(act==='clearTable'){
+    S.table=[];S.locked=true;S.lastRecT=Tnow;fb('表格已清空，重新调一组平衡数据吧','ok');
+    const box=document.getElementById('labTable');if(box)box.innerHTML=expTableInner();
+  }
+  else if(act==='labToggle'){
+    S.labOpen=!S.labOpen;
+    b.textContent=S.labOpen?'收起做法':'展开实物实验做法';
+    const box=document.getElementById('labNote');if(box)box.innerHTML=realLabInner();
+  }
   else if(act==='gear'){
     S.zb2=+b.dataset.z;updateGearButtons();
     const msg={24:'大飞轮 24 齿：传动比 i = 0.75，最省力 —— 适合爬坡',18:'中飞轮 18 齿：传动比 i = 0.56，适合平路巡航',14:'小飞轮 14 齿：传动比 i = 0.44，提速档',11:'最小飞轮 11 齿：传动比 i = 0.34，最快但最费力'}[S.zb2];
@@ -2487,7 +2679,7 @@ $('controls').addEventListener('click',e=>{
   }
 });
 $('controls').addEventListener('input',e=>{
-  const el=e.target;if(el.type==='range'){S[el.id]=+el.value;}
+  const el=e.target;if(el.type==='range'){S[el.id]=+el.value;S.locked=false;}
 });
 function updateHlButtons(){
   document.querySelectorAll('#controls [data-act=hl]').forEach(b=>{
@@ -2576,7 +2768,7 @@ function hashIndex(){
 }
 window.addEventListener('hashchange',()=>{const at=hashIndex();if(at!==null)go(at);});
 /* 渲染循环：3D 场景 + 2D 标注叠加层 */
-const BUILDERS=[buildS1,buildS2,buildS3,buildS4,buildS5,buildS6,buildS7,buildS8,buildS9,buildS10,buildS11,buildS12];
+const BUILDERS=[buildS2,buildS3,buildS13,buildS14,buildS4,buildS5,buildS6,buildS7,buildS8,buildS9,buildS10,buildS11,buildS12];
 const SCENES={};
 function getScene(i){
   if(!SCENES[i]){
