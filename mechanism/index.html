@@ -2217,9 +2217,9 @@ function introHTML(){
     '<div class="step appcard" data-part="ctl"><div class="ph"><img src="'+IMG[it.img]+'" alt="'+it.name+'"></div>'+
     '<div class="tx"><div class="nm">'+it.name+'</div><div class="cap">'+it.cap+'</div></div></div>').join('')+'</div>';
 }
-const INTRO={k:'引入 · 生活中的杠杆',unit:'L1',app:1,scene:-1,t:'生活中的杠杆',
-  brief:['<em>看一看</em>：这些工具你用过吗？它们分别在帮我们做什么？',
-         '<em>议一议</em>：它们有什么共同点？先和同桌说一说，暂时不急着下定义。'],
+const INTRO={k:'引入 · 生活中的机械',unit:'L1',app:1,scene:-1,t:'生活中的机械',
+  brief:['<em>看一看</em>：这些工具你用过吗？',
+         '<em>议一议</em>：它们有什么共同点？'],
   ctrls:()=>introHTML(),
   ans:'它们都是<b>一根硬棒，在力的作用下能绕一个固定点转动</b>——这就是<b>杠杆</b>。天平、杆秤就是最典型的杠杆。',
   reset(){},draw(){}};
@@ -2260,9 +2260,9 @@ function updateFactorBtns(){
 }
 
 const steps=[
- {k:'第 1 站 · 从特例切入',unit:'L1',t:'从天平、杆秤说起：哪些因素会影响平衡？',
-  brief:['先以<b>天平或杆秤</b>为特例：它们为什么能平？',
-         '<em>先讨论</em>：哪些因素会影响杠杆平衡？勾选猜想，再点按钮给要素命名。'],
+ {k:'第 1 站 · 从特例切入',unit:'L1',t:'从天平说起：哪些因素会影响平衡？',
+  brief:['先以<b>天平</b>为例：它们为什么能平？',
+         '<em>先讨论</em>：哪些因素会影响杠杆平衡？'],
   ctrls:[factorHTML(),
          '<div class="row"><button data-act="hl" data-w="fulcrum">支点</button>'+
          '<button data-act="hl" data-w="effort">动力</button>'+
