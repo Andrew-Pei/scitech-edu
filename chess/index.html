@@ -40,23 +40,9 @@ body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
 .head{position:absolute;left:64px;top:40px;right:136px;z-index:2;display:flex;align-items:center;gap:16px}
 .head .bar{width:6px;height:40px;border-radius:3px;background:linear-gradient(var(--cyan),var(--blue));flex:none}
 .head h2{font-size:35px;font-weight:750;letter-spacing:.02em;line-height:1.22}
-.head .tag{font-size:14px;color:var(--cyan);border:1px solid rgba(55,226,213,.4);padding:4px 13px;border-radius:999px;white-space:nowrap}
 
 /* ---------- 通用 ---------- */
-.pad{position:absolute;left:64px;right:64px;top:126px;bottom:58px}
-.center-v{display:flex;flex-direction:column;justify-content:center}
-.blbl{font-size:13px;font-weight:800;text-align:center;margin-bottom:5px;color:var(--cyan);letter-spacing:.02em}
-.blbl.dim{color:var(--muted)}
-.branch{display:flex;align-items:center;gap:12px}
-.bst{width:104px;text-align:center}
-.barrow{color:var(--muted);font-size:18px}
-.brief{font-size:22px;line-height:1.75;color:var(--text)}
-.brief em{font-style:normal;color:var(--cyan);font-weight:700}
-.brief b{color:var(--gold);font-weight:700}
 .muted{color:var(--muted)}
-.small{font-size:16px;line-height:1.65;color:var(--muted)}
-.fb{margin-top:14px;font-size:19px;line-height:1.6;color:var(--muted);min-height:30px}
-.fb.good{color:var(--green)} .fb.bad{color:var(--red)}
 button{font-family:inherit}
 .act{font-size:17px;cursor:pointer;border-radius:10px;padding:10px 17px;
   background:rgba(55,226,213,.12);color:var(--cyan);border:1px solid rgba(55,226,213,.45);transition:.15s}
@@ -65,6 +51,8 @@ button{font-family:inherit}
 .act.ghost{background:var(--panel2);color:var(--text);border-color:var(--line)}
 .act.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
 .act[disabled]{opacity:.35;cursor:default}
+.act.primary{background:linear-gradient(135deg,#2bc7bb,#2f8fe8);color:#03111f;font-weight:800;border:none}
+.act.primary:hover{filter:brightness(1.08)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* ---------- 棋盘 ---------- */
@@ -79,89 +67,165 @@ button{font-family:inherit}
 .cell.win.o-win{background:rgba(255,209,102,.18);box-shadow:inset 0 0 0 2.5px var(--gold)}
 .board.play .cell{cursor:pointer}
 .board.play .cell:not(.x):not(.o):hover{background:#17294a}
-.board.mid{width:104px;height:104px;font-size:28px;gap:3px;padding:3px;border-radius:9px}
-.board.mid .cell{border-radius:5px}
-.board.sm{width:84px;height:84px;font-size:22px;gap:3px;padding:3px;border-radius:8px}
-.board.sm .cell{border-radius:4px}
+.board.mb{padding:2px;gap:2px;border-radius:8px;background:#2a4269}
+.board.mb .cell{border-radius:3px;overflow:hidden;line-height:1}
+.board.mb .cell.x,.board.mb .cell.o{text-shadow:none}
+.board.mb .cell.new{box-shadow:inset 0 0 0 1.5px var(--orange)}
+.board.mb .cell.win{box-shadow:inset 0 0 0 1.5px var(--cyan)}
+.board.mb .cell.win.o-win{box-shadow:inset 0 0 0 1.5px var(--gold)}
 
-/* ---------- 封面 ---------- */
-.slide.cover{background:radial-gradient(900px 520px at 18% -10%,rgba(55,226,213,.16),transparent 60%),
-  radial-gradient(700px 500px at 100% 100%,rgba(255,209,102,.10),transparent 60%)}
-.cover-inner{position:absolute;left:96px;top:148px;z-index:2}
-.kicker{font-size:17px;letter-spacing:.36em;color:var(--cyan);font-weight:600}
-.cover h1{font-size:92px;line-height:1.14;font-weight:800;margin:18px 0 22px;letter-spacing:.01em}
-.cover h1 span{color:var(--gold)}
-.cover-sub{font-size:25px;color:var(--muted)}
-.cover-meta{margin-top:64px;font-size:17px;color:var(--muted);letter-spacing:.08em}
-.cover-orn{position:absolute;right:74px;top:118px;width:440px;height:500px;z-index:1;opacity:.95}
+/* ---------- 1 封面 ---------- */
+.slide.cover{background:radial-gradient(900px 520px at 16% -12%,rgba(55,226,213,.16),transparent 60%),
+  radial-gradient(700px 500px at 100% 100%,rgba(255,209,102,.09),transparent 60%)}
+.cover-inner{position:absolute;left:96px;top:50%;transform:translateY(-50%);z-index:2}
+.cover h1{font-size:98px;line-height:1.16;font-weight:800;letter-spacing:.01em}
+.cover-sub{margin-top:28px;font-size:27px;color:var(--cyan);letter-spacing:.06em;font-weight:600}
+.cover-photo{position:absolute;right:72px;top:96px;width:548px;height:524px;border-radius:20px;
+  overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.cover-photo img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* ---------- 历史时间线 ---------- */
-.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.tcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:9px}
-.tcard .yr{font-size:40px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1.1}
-.tcard .tt{font-size:21px;font-weight:700}
-.tcard .ds{font-size:16px;line-height:1.68;color:var(--muted)}
-.hint-strip{margin-top:22px;padding:15px 22px;border-radius:12px;border:1px solid var(--line);
-  background:rgba(91,157,255,.08);font-size:20px;line-height:1.6}
-.hint-strip b{color:var(--gold)}
+/* ---------- 2 历史 ---------- */
+.hist{position:absolute;left:64px;right:64px;top:118px;bottom:48px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.hrow{display:flex;align-items:center;gap:26px;background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;padding:16px 26px;min-height:206px}
+.hrow .yr{width:164px;flex:none;font-size:58px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums;line-height:1}
+.hrow .ht{flex:1;font-size:25px;line-height:1.7}
+.hrow .ht b{color:var(--gold)}
+.hrow img{width:200px;height:168px;object-fit:cover;border-radius:12px;flex:none;border:1px solid var(--line)}
+.hrow img.portrait{object-position:50% 18%}
 
-/* ---------- 路线图 ---------- */
-.route{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:6px}
-.station{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;
-  padding:20px 18px 18px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
-.station .no{font-size:42px;font-weight:800;color:rgba(55,226,213,.35);line-height:1;font-variant-numeric:tabular-nums}
-.station .nm{font-size:22px;font-weight:700}
-.station .tm{font-size:14px;color:var(--gold);letter-spacing:.04em}
-.station .ds{font-size:15.5px;line-height:1.65;color:var(--muted);flex:1}
-.station::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--cyan),transparent)}
-.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
-.goal{border:1px solid var(--line);border-radius:12px;padding:13px 16px;background:rgba(20,34,57,.6)}
-.goal .gt{font-size:16px;font-weight:700;color:var(--cyan)}
-.goal .gd{font-size:14.5px;color:var(--muted);line-height:1.55;margin-top:3px}
-
-/* ---------- 活动1 井字棋 ---------- */
-.game-body{position:absolute;left:64px;right:64px;top:118px;bottom:56px;
-  display:grid;grid-template-columns:330px 1fr;gap:26px}
-.game-left .brief{font-size:21px}
-.rules{margin-top:20px;display:flex;flex-direction:column;gap:11px}
-.rule{display:flex;gap:11px;align-items:flex-start;font-size:17.5px;line-height:1.55;color:var(--muted)}
-.rule i{font-style:normal;flex:none;width:25px;height:25px;border-radius:7px;background:rgba(55,226,213,.14);
-  color:var(--cyan);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
-.game-screen{background:var(--panel);border:1px solid var(--line);border-radius:18px;
-  display:flex;gap:24px;padding:22px 24px;align-items:center;justify-content:center}
-#gameBoard{width:342px;height:342px;font-size:82px}
-.game-side{width:332px;display:flex;flex-direction:column;gap:10px}
-#gameStatus{font-size:20px;font-weight:700;min-height:30px;line-height:1.35;color:var(--text)}
-.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 12px}
-.stat .k{font-size:12.5px;color:var(--muted)}
-.stat .v{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+/* ---------- 3 活动1 井字棋 ---------- */
+.g-body{position:absolute;left:56px;right:48px;top:116px;bottom:68px;display:flex;gap:26px}
+.g-left{width:296px;flex:none;display:flex;flex-direction:column;padding-top:10px}
+.g-lt{font-size:25px;font-weight:700;margin-bottom:16px}
+.g-left ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+.g-left li{display:flex;gap:10px;font-size:26px;line-height:1.55}
+.g-left li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:17px;flex:none}
+.g-left .g-tip{margin-top:auto;font-size:17px;color:var(--muted);line-height:1.65;margin-bottom:2px}
+.g-screen{flex:1;min-width:0;height:100%;background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;display:flex;align-items:center;justify-content:center;gap:20px;padding:16px 20px}
+.g-board{width:348px;height:348px;flex:none;font-size:74px;gap:5px;padding:5px;border-radius:14px}
+.g-board .cell{border-radius:8px}
+.g-side{width:392px;flex:none;height:100%;display:flex;flex-direction:column;gap:9px;min-width:0}
+.g-status{height:36px;flex:none;display:flex;align-items:center;font-size:22px;font-weight:700;white-space:nowrap}
+.g-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 12px;height:58px;
+  display:flex;flex-direction:column;justify-content:center}
+.stat .k{font-size:12.5px;color:var(--muted);line-height:1.35}
+.stat .v{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.35}
 .stat .v.gold{color:var(--gold)}
-.level-chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:5px 11px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;cursor:pointer;
+.g-chips{display:flex;align-items:center;gap:6px;height:30px;flex:none}
+.g-chips .lb{font-size:13px;color:var(--muted);margin-right:2px}
+.chip{padding:3px 11px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;cursor:pointer;
   background:transparent;color:var(--muted);transition:.12s}
 .chip:hover{border-color:var(--cyan)}
 .chip.cur{border-color:var(--cyan);color:var(--cyan);background:rgba(55,226,213,.12);font-weight:700}
-.log{height:108px;overflow:auto;background:#0a1224;border:1px solid var(--line);border-radius:10px;
-  padding:8px 10px;font-size:12.5px;line-height:1.6;color:var(--muted);
+.g-btns{display:flex;gap:8px;height:40px;flex:none;align-items:center}
+.g-btns .act{font-size:15.5px;padding:8px 14px}
+.g-log{flex:1;min-height:0;overflow-y:auto;background:#0a1424;border:1px solid var(--line);border-radius:10px;
+  padding:7px 12px;font-size:14px;line-height:1.75;color:var(--muted);
   font-family:ui-monospace,Consolas,"Courier New",monospace}
-.log div+div{margin-top:3px}
-.log .lg-head{color:var(--cyan)}
+.g-log div{white-space:nowrap}
+.g-log .lg-head{color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:.05em}
 
-/* ---------- 选项 / 答题 ---------- */
-.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.opt{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:22px 20px;
-  cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:10px;min-height:190px}
-.opt:hover{border-color:var(--cyan);transform:translateY(-2px)}
-.opt .ok{font-size:26px;font-weight:800;color:var(--cyan)}
-.opt .od{font-size:17px;line-height:1.65;color:var(--muted)}
-.opt.sel{border-color:var(--gold);background:rgba(255,209,102,.07)}
-.opt.sel .ok{color:var(--gold)}
-.answer{margin-top:22px;padding:20px 24px;border-radius:14px;border:1px solid rgba(126,231,135,.5);
-  background:rgba(126,231,135,.08);font-size:21px;line-height:1.7}
-.answer b{color:var(--green)}
+/* ---------- 4 活动1 思考题 ---------- */
+.q-wrap{position:absolute;left:64px;right:64px;top:118px;bottom:46px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px 24px}
+.qq{font-size:25px;font-weight:650;line-height:1.55;display:flex;gap:12px}
+.qq .n{color:var(--cyan);font-weight:800;flex:none}
+.opts{display:flex;gap:10px;margin:11px 0 2px 32px;flex-wrap:wrap}
+.opt{font-size:20px;padding:7px 18px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--muted);cursor:pointer;transition:.12s}
+.opt:hover{border-color:var(--cyan)}
+.opt.sel{color:var(--cyan);border-color:var(--cyan);background:rgba(55,226,213,.12);font-weight:700}
+.ans{margin:11px 0 2px 32px;font-size:24px;font-weight:650;color:var(--gold);line-height:1.55}
+.hook{margin:11px 0 2px 32px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hk{font-size:19px;padding:5px 15px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--muted)}
+.hook .ar{font-size:26px;color:var(--muted);padding:0 4px}
+.hook .qm{font-size:42px;font-weight:800;color:var(--red);line-height:1}
 
-/* ---------- 博弈树 ---------- */
+/* ---------- 5 博弈树生长 ---------- */
+.grow{position:absolute;left:64px;right:64px;top:116px;bottom:44px;overflow:hidden}
+.gstep{position:absolute;inset:0}
+.gstep svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.gstep svg path{stroke:#2c4570;stroke-width:2;fill:none}
+.gb{position:absolute}
+.gcap{position:absolute;left:0;right:0;top:456px;text-align:center;font-size:29px;color:var(--gold);
+  font-weight:650;letter-spacing:.05em}
+
+/* ---------- 6 整个博弈树 ---------- */
+.s6{position:absolute;left:64px;right:64px;top:114px;bottom:48px;display:flex;flex-direction:row-reverse;gap:16px;align-items:center}
+.s6-left{width:564px;flex:none;display:flex;flex-direction:column;gap:12px}
+.def{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--cyan);
+  border-radius:12px;padding:14px 18px;font-size:24px;line-height:1.62;font-weight:600}
+.def b{color:var(--cyan)}
+.calc{font-variant-numeric:tabular-nums;font-weight:700;line-height:1.25}
+.calc.c1{font-size:29px;color:var(--text);letter-spacing:.01em}
+.calc.c2{font-size:32px;color:var(--cyan)}
+.calc.c3{font-size:46px;color:var(--gold)}
+.calc.c4{font-size:20px;color:var(--muted);font-weight:500}
+.s6-right{flex:1;position:relative;height:480px}
+#bigTree{position:absolute;inset:0}
+#bigTree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bigTree svg path{stroke:#2c4570;stroke-width:1.8;fill:none}
+#bigTree .gb{position:absolute}
+
+/* ---------- 7 活动2 构建 ---------- */
+.b-body{position:absolute;left:56px;right:48px;top:114px;bottom:44px;display:flex;gap:20px}
+.b-left{width:252px;flex:none;display:flex;flex-direction:column;padding-top:6px;padding-bottom:62px}
+.b-left .brief{font-size:23px;line-height:1.68}
+.b-left .brief b{color:var(--gold)}
+.prog-line{margin-top:16px;padding:9px 14px;border-radius:12px;background:var(--panel);
+  border:1px solid var(--line);font-size:15.5px;display:flex;justify-content:space-between;align-items:center}
+.prog-line b{color:var(--cyan);font-size:19px;font-variant-numeric:tabular-nums}
+.b-hint{margin-top:10px;font-size:16px;line-height:1.6;color:var(--gold);min-height:54px}
+.b-left .row{margin-top:auto;gap:8px}
+.b-left .act{font-size:15px;padding:8px 14px}
+.b-stage{flex:1;min-width:0;display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:14px 16px}
+.palette{width:204px;flex:none;border-right:1px dashed var(--line);padding-right:10px;display:flex;flex-direction:column}
+.palette .ph{font-size:14.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.08em}
+.pal-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px 6px;overflow:auto;padding-right:4px;align-content:start}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 3px;border-radius:10px;
+  border:1px solid transparent;cursor:grab;touch-action:none;user-select:none;background:transparent;transition:.12s}
+.pcard:hover{background:var(--panel2);border-color:var(--line)}
+.pcard .pl{font-size:12px;color:var(--muted);font-weight:700;line-height:1}
+.pcard.sel{background:rgba(55,226,213,.12);border-color:var(--cyan)}
+.pcard.used{opacity:.2;pointer-events:none}
+#bTree{position:relative;width:640px;height:470px;flex:none}
+#bTree svg.bedges{position:absolute;inset:0;width:640px;height:470px;pointer-events:none}
+#bTree svg.bedges path{stroke:#2c4570;stroke-width:2;fill:none}
+.tslot{position:absolute;width:60px;height:60px;border-radius:10px;border:1.5px dashed #33507f;
+  display:flex;align-items:center;justify-content:center}
+.tslot .sl{font-size:15px;color:#33507f;font-weight:700}
+.tslot.filled{border-color:transparent;background:transparent}
+.tslot.filled .sl{position:absolute;top:-15px;left:2px;font-size:12px;color:var(--cyan);font-weight:800;z-index:2}
+.tslot.drop{border-color:var(--cyan);background:rgba(55,226,213,.1)}
+.tslot.drop.filled{border-color:var(--cyan);border-style:dashed}
+.tslot.shake{animation:shake .32s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.drag-ghost{position:fixed;z-index:9999;width:60px;height:60px;pointer-events:none;
+  transform:translate(-50%,-50%);opacity:.94;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))}
+.drag-ghost .board{width:60px;height:60px;font-size:22px;gap:2px;padding:2px;border-radius:8px}
+
+/* ---------- 8 活动2 分析（棋盘C→E/F→I/J） ---------- */
+.s8{position:absolute;left:64px;right:64px;top:118px;bottom:46px;display:flex;align-items:center;gap:24px}
+.s8-left{flex:1;display:flex;flex-direction:column;gap:22px}
+.s8-left p{font-size:29px;line-height:1.66}
+.diagram{position:relative;width:430px;height:500px;flex:none}
+.dwrap{position:absolute;width:92px;text-align:center}
+.dwrap .dn{font-size:19px;font-weight:800;color:var(--cyan);height:24px;line-height:24px}
+.dwrap .board{width:92px;height:92px;font-size:30px;gap:3px;padding:3px;border-radius:10px}
+.dwrap .board .cell{border-radius:5px}
+.diagram svg.arrs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.diagram svg.arrs path.arr{stroke:#5478ad;stroke-width:2.6;fill:none;marker-end:url(#arr8)}
+.valpill{position:absolute;left:50%;top:452px;transform:translate(-50%,0);padding:9px 26px;border-radius:999px;
+  border:1.5px solid rgba(255,209,102,.6);background:rgba(255,209,102,.1);color:var(--gold);
+  font-size:27px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+.valpill.step.on{transform:translate(-50%,0)}
+
+/* ---------- 棋盘价值 / Minimax ---------- */
 .tree-wrap{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .tree-wrap svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tree-wrap svg.links path{stroke:#2c4570;stroke-width:2;fill:none}
@@ -171,14 +235,9 @@ button{font-family:inherit}
 .node .lbl{font-size:13px;font-weight:800;color:var(--cyan);height:19px;line-height:19px;letter-spacing:.02em}
 .node .board{width:72px;height:72px;font-size:19px;gap:2px;padding:2px;border-radius:8px;margin:0 auto}
 .node .board .cell{border-radius:4px}
-.node.show{opacity:1;transform:none;pointer-events:auto}
-.node.play .board{box-shadow:0 0 0 3px rgba(55,226,213,.45);animation:pulse 1.5s ease-in-out infinite}
-.node.play .lbl{color:var(--gold)}
-.node.play .board .cell:not(.x):not(.o){cursor:pointer;background:#17294a}
-.node.play .board .cell:not(.x):not(.o):hover{background:#203a63}
+.node.show{opacity:1;transform:none}
 .node.best .board{box-shadow:0 0 0 3px var(--cyan),0 0 20px rgba(55,226,213,.55)}
 .node.best .lbl{color:var(--gold)}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(55,226,213,.35)}50%{box-shadow:0 0 0 6px rgba(55,226,213,.12)}}
 .val{position:absolute;right:-11px;top:-4px;min-width:31px;height:31px;border-radius:999px;
   padding:0 7px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;
   opacity:0;transform:scale(.5);transition:.28s ease;z-index:3;background:#0d1730}
@@ -190,150 +249,199 @@ button{font-family:inherit}
   letter-spacing:.04em;line-height:1.25;z-index:1}
 .lvl-tag b{display:block;color:var(--cyan);font-size:13.5px}
 .lvl-tag.min b{color:var(--gold)}
-
-/* ---------- 活动2 构建 ---------- */
-.build-body{position:absolute;left:64px;right:64px;top:118px;bottom:56px;
-  display:grid;grid-template-columns:316px 1fr;gap:22px}
-.build-left{display:flex;flex-direction:column}
-.build-left .brief{font-size:20px}
-.progress-line{margin-top:18px;padding:12px 16px;border-radius:12px;background:var(--panel);
-  border:1px solid var(--line);font-size:17px;display:flex;justify-content:space-between;align-items:center}
-.progress-line b{color:var(--cyan);font-variant-numeric:tabular-nums}
-.tree-hint{margin-top:12px;font-size:16.5px;line-height:1.6;color:var(--gold);min-height:56px}
-.build-left .row{margin-top:auto;gap:8px}
-.build-left .act{font-size:15px;padding:9px 13px}
-#buildTree{width:100%;height:466px}
-
-/* ---------- 棋盘价值 / 小测 ---------- */
-.q-body{position:absolute;left:64px;right:64px;top:126px;bottom:58px;
-  display:grid;grid-template-columns:352px 1fr;gap:28px}
-.def-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
-.def-box .dt{font-size:15px;letter-spacing:.2em;color:var(--cyan);font-weight:700;margin-bottom:8px}
-.def-box .dd{font-size:22px;line-height:1.65;font-weight:600}
-.def-box .dd em{font-style:normal;color:var(--gold)}
-.legend{display:flex;gap:10px;margin-top:16px}
-.lg{flex:1;text-align:center;border-radius:12px;padding:10px 4px;border:1px solid var(--line);background:var(--panel2)}
-.lg .lv{font-size:28px;font-weight:800;line-height:1.15}
-.lg .lk{font-size:13.5px;color:var(--muted);margin-top:3px}
+.mm-body{position:absolute;left:56px;right:36px;top:114px;bottom:46px;display:flex;gap:16px}
+.mm-left{width:348px;flex:none;display:flex;flex-direction:column;min-width:0}
+.mm-lead{font-size:21px;line-height:1.5;font-weight:600}
+.legend{display:flex;gap:8px;margin-top:10px}
+.lg{flex:1;text-align:center;border-radius:10px;padding:7px 2px;border:1px solid var(--line);background:var(--panel2)}
+.lg .lv{font-size:24px;font-weight:800;line-height:1.15}
+.lg .lk{font-size:12.5px;color:var(--muted);margin-top:2px}
 .lg.p1 .lv{color:var(--green)} .lg.z .lv{color:var(--gold)} .lg.m1 .lv{color:var(--red)}
-.quiz-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.qcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 12px;
-  display:flex;flex-direction:column;align-items:center;gap:10px}
-.qcard .qname{font-size:15px;color:var(--muted);font-weight:600}
-.qcard .board{width:122px;height:122px;font-size:32px;gap:3px;padding:3px}
-.qbtns{display:flex;gap:6px}
-.qbtn{font-size:15px;font-weight:700;padding:6px 10px;border-radius:8px;border:1px solid var(--line);
-  background:var(--panel2);color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums}
-.qbtn:hover{border-color:var(--cyan)}
-.qbtn.ok{background:rgba(126,231,135,.2);border-color:var(--green);color:var(--green)}
-.qbtn.no{background:rgba(255,107,122,.16);border-color:var(--red);color:var(--red)}
-.q-why{font-size:13.5px;color:var(--muted);text-align:center;min-height:20px;line-height:1.45}
-
-/* ---------- Minimax ---------- */
-.mm-body{position:absolute;left:64px;right:64px;top:118px;bottom:56px;
-  display:grid;grid-template-columns:326px 1fr;gap:22px}
-.mm-rule{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.mmr{display:flex;align-items:center;gap:10px;font-size:16.5px;line-height:1.5;color:var(--muted)}
-.mmr .k{flex:none;font-size:13px;font-weight:800;padding:3px 9px;border-radius:6px;letter-spacing:.05em}
-.mmr .k.max{color:var(--cyan);border:1px solid rgba(55,226,213,.5);background:rgba(55,226,213,.1)}
-.mmr .k.min{color:var(--gold);border:1px solid rgba(255,209,102,.5);background:rgba(255,209,102,.09)}
-.mm-note{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--panel);
-  border:1px solid var(--line);font-size:17px;line-height:1.65;min-height:104px}
+.mm-q{margin-top:14px;font-size:23px;font-weight:700;color:var(--gold);line-height:1.45}
+.def-box{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.def-box .dt{font-size:13.5px;letter-spacing:.18em;color:var(--cyan);font-weight:700;margin-bottom:4px}
+.def-box .dd{font-size:19px;line-height:1.58;font-weight:550}
+.def-box .dd em{font-style:normal;color:var(--gold);font-weight:700}
+.mm-ctrl{margin-top:10px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.mm-ctrl .act{font-size:14.5px;padding:8px 11px}
+.mm-prog{font-size:13.5px;color:var(--muted);margin-left:2px;font-variant-numeric:tabular-nums}
+.mm-note{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--panel);
+  border:1px solid var(--line);font-size:16px;line-height:1.58;min-height:88px}
 .mm-note b{color:var(--cyan)} .mm-note i{font-style:normal;color:var(--gold);font-weight:700}
-.mm-ctrl{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.mm-ctrl .act{font-size:15.5px;padding:9px 13px}
-.mm-prog{font-size:14px;color:var(--muted);margin-left:2px;font-variant-numeric:tabular-nums}
-#mmTree{width:100%;height:466px}
+#mmTree{width:800px;height:466px;flex:none}
 
-/* ---------- 策略 / 深度 ---------- */
-.rule-list{display:flex;flex-direction:column;gap:16px}
-.rulecard{display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
-  padding:16px 20px;align-items:flex-start}
-.rulecard .rn{flex:none;width:38px;height:38px;border-radius:10px;background:rgba(55,226,213,.14);
-  color:var(--cyan);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.rulecard .rt{font-size:18px;line-height:1.6;color:var(--muted)}
-.rulecard .rt b{color:var(--text);font-size:20px}
-.rulecard .rt em{font-style:normal;color:var(--gold);font-weight:700}
-.bars{display:flex;flex-direction:column;gap:16px;padding:26px 28px;background:var(--panel);
-  border:1px solid var(--line);border-radius:18px}
-.brow{display:grid;grid-template-columns:86px 1fr 112px;align-items:center;gap:12px}
-.brow .bl{font-size:17px;font-weight:700;color:var(--muted)}
-.brow .bl b{color:var(--cyan)}
-.btrack{height:32px;background:var(--panel2);border-radius:8px;overflow:hidden}
-.bfill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
-.slide.active .bfill{animation:grow 1s ease .15s both}
-@keyframes grow{to{width:var(--w)}}
-.brow .bn{font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+/* ---------- 10 策略 ---------- */
+.s10{position:absolute;left:64px;right:64px;top:114px;bottom:46px;display:flex;gap:20px;align-items:center}
+.s10-left{flex:1;min-width:0}
+.s10-title{font-size:27px;font-weight:750;margin-bottom:18px}
+.st-b{display:flex;gap:12px;font-size:26px;line-height:1.6;margin-bottom:14px;font-weight:550}
+.st-b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--cyan);margin-top:17px;flex:none}
+.st-b b{color:var(--gold)}
+.st-sum{margin-top:16px;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,209,102,.45);
+  background:rgba(255,209,102,.08);font-size:20.5px;line-height:1.6;color:var(--gold);font-weight:650;
+  font-variant-numeric:tabular-nums}
+.s10-right{width:640px;height:374px;flex:none;position:relative;overflow:hidden;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px}
+#stTree{position:absolute;left:0;top:0;width:800px;height:466px;transform:scale(.8);transform-origin:0 0;
+  border:none;background:transparent;border-radius:0;overflow:visible}
 
-/* ---------- 棋盘变大 / 对比 ---------- */
-.stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.scard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px;
-  display:flex;flex-direction:column;gap:8px;min-height:330px}
-.scard .sname{font-size:22px;font-weight:750}
-.scard .sspec{font-size:15.5px;color:var(--muted);line-height:1.6}
-.scard .snum{margin-top:auto;font-size:31px;font-weight:800;color:var(--cyan);line-height:1.25}
-.scard .snum.gold{color:var(--gold)}
-.scard .snum sup{font-size:.55em;font-weight:700}
-.scard .slab{font-size:14px;color:var(--muted)}
-.cmp-wrap{display:grid;grid-template-columns:1fr 330px;gap:30px;align-items:start}
-table.cmp{width:100%;border-collapse:collapse;font-size:20.5px}
-table.cmp th,table.cmp td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line)}
-table.cmp th{font-size:15px;letter-spacing:.08em;color:var(--muted);font-weight:600}
-table.cmp th:first-child{width:150px}
-table.cmp td:first-child{color:var(--muted);font-size:17px}
-table.cmp td.hi{color:var(--gold);font-weight:700}
-#gomokuArt{width:330px;height:330px;background:#d9b06c;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+/* ---------- 11 整个博弈树（段位 = 层数） ---------- */
+.s11{position:absolute;left:64px;right:64px;top:116px;bottom:46px;display:flex;gap:30px;align-items:center}
+.s11-left{width:424px;flex:none}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-bottom:16px}
+.bk-top{display:flex;align-items:center;gap:16px}
+.bk-val{font-size:54px;font-weight:800;color:var(--cyan);line-height:1}
+.bk-t{font-size:27px;font-weight:750;line-height:1.4}
+.bk-t.cyan{color:var(--cyan)}
+.bk-s{font-size:18px;line-height:1.65;color:var(--muted);margin-top:8px}
+.dep-chart{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 26px}
+.dep-head{font-size:19px;font-weight:700;color:var(--cyan);margin-bottom:12px}
+.brow{display:grid;grid-template-columns:72px 1fr 108px;align-items:center;gap:12px;height:52px}
+.brow .bl{font-size:20px;font-weight:700;color:var(--muted)}
+.btrack{height:26px;border-radius:8px;background:var(--panel2);overflow:hidden}
+.btrack i{display:block;height:100%;width:var(--w);border-radius:8px;background:linear-gradient(90deg,#2f8fe8,#37e2d5)}
+.brow b{font-size:22px;text-align:right;font-variant-numeric:tabular-nums}
+.brow.last b{color:var(--cyan)}
+.dep-note{margin-top:12px;font-size:15.5px;line-height:1.6;color:var(--muted)}
 
-/* ---------- 评估函数 ---------- */
-.eval-body{position:absolute;left:64px;right:64px;top:118px;bottom:54px;
-  display:grid;grid-template-columns:456px 1fr;gap:28px;align-items:center}
-.formula-big{font-size:32px;font-weight:800;line-height:1.35;margin:4px 0 10px;color:var(--text);white-space:nowrap}
-.formula-big .own{color:var(--gold)} .formula-big .opp{color:var(--red)} .formula-big .minus{color:var(--muted);padding:0 6px}
-.pat-table{display:flex;flex-direction:column;gap:7px}
-.pat{display:grid;grid-template-columns:88px 1fr 112px;align-items:center;gap:14px;
-  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 14px}
-.pat .pn{font-size:16.5px;font-weight:700}
-.pat .pv{font-size:16px;color:var(--cyan);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-.stones{display:flex;gap:5px;align-items:center}
-.st{width:21px;height:21px;border-radius:50%;flex:none}
+/* ---------- 12/13 活动3 ---------- */
+.act3{position:absolute;left:64px;right:64px;top:120px;bottom:48px;display:flex;gap:30px;align-items:center}
+.a3-left{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.lead{font-size:26px;line-height:1.6;font-weight:600}
+.lead b{color:var(--gold)}
+.site-list{display:flex;gap:10px;flex-wrap:wrap}
+.site{display:flex;flex-direction:column;gap:1px;text-decoration:none;padding:8px 16px;border-radius:12px;
+  background:var(--panel2);border:1px solid var(--line);transition:.15s}
+.site:hover{border-color:var(--cyan)}
+.site b{color:var(--text);font-size:18px;font-weight:650}
+.site span{font-size:12.5px;color:var(--muted)}
+.prompt-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.prompt-card .pc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prompt-card .pc-t{font-size:14.5px;color:var(--cyan);font-weight:700;letter-spacing:.05em}
+.prompt-card .pc-b{font-size:21px;line-height:1.65;color:var(--text);background:#0a1224;border-radius:9px;padding:10px 14px;font-weight:600}
+.mini-act{font-size:13.5px;padding:5px 11px;border-radius:8px;border:1px solid rgba(55,226,213,.4);
+  background:rgba(55,226,213,.1);color:var(--cyan);cursor:pointer}
+.mini-act:hover{background:rgba(55,226,213,.2)}
+.vbtn{display:flex;align-items:center;gap:10px;font-size:18px;padding:10px 18px;border-radius:12px;
+  border:1px solid rgba(255,209,102,.5);background:rgba(255,209,102,.1);color:var(--gold);
+  cursor:pointer;font-weight:650;width:max-content}
+.vbtn:hover{background:rgba(255,209,102,.2)}
+.vbtn .pi{width:0;height:0;border-left:12px solid var(--gold);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.vbtn small{font-size:13.5px;color:var(--muted);font-weight:500}
+.a3-right{width:392px;flex:none}
+.vposter{position:relative;width:100%;height:252px;border-radius:18px;border:1px solid var(--line);
+  cursor:pointer;background:linear-gradient(135deg,#13253f,#0a1324);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;transition:.15s}
+.vposter:hover{border-color:var(--cyan)}
+.vposter .bigplay{width:78px;height:78px;border-radius:50%;background:rgba(255,209,102,.16);
+  border:2px solid var(--gold);display:flex;align-items:center;justify-content:center}
+.vposter .bigplay i{width:0;height:0;border-left:22px solid var(--gold);border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px}
+.vposter .vt{font-size:22px;font-weight:700}
+.vposter .vs{font-size:14.5px;color:var(--muted)}
+
+.feat-grid{position:absolute;left:64px;right:64px;top:126px;bottom:104px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 26px;
+  display:flex;flex-direction:column;justify-content:center;gap:8px}
+.fcard .ft{font-size:28px;font-weight:750}
+.fcard .fd{font-size:22px;line-height:1.6;color:var(--muted)}
+.feat-foot{position:absolute;left:64px;right:64px;bottom:58px;font-size:23px;color:var(--gold);font-weight:650}
+
+/* ---------- 14 其他棋类 ---------- */
+.other{position:absolute;left:64px;right:64px;top:118px;bottom:68px;display:flex;gap:24px}
+.gcard{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:20px 26px;display:flex;flex-direction:column;gap:10px}
+.gcard h3{font-size:29px;font-weight:750}
+.gcard .dp{font-size:21px;line-height:1.6;color:var(--muted)}
+.gcard .dp b{color:var(--gold);font-weight:700}
+.gcard .art{margin-top:auto;display:flex;justify-content:center;padding-bottom:6px}
+#chessBoard{display:grid;grid-template-columns:repeat(8,1fr);width:328px;height:328px;border-radius:8px;
+  overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);user-select:none}
+#chessBoard .sq{display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1}
+#chessBoard .sq.l{background:#d6e4f5}
+#chessBoard .sq.d{background:#4a73a6}
+#chessBoard .sq .pw{color:#ffffff;text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.9)}
+#chessBoard .sq .pb{color:#0a1220;-webkit-text-stroke:.8px rgba(240,246,255,.8)}
+#goBoard{width:330px;height:330px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:block}
+
+/* ---------- 15 围棋 AI ---------- */
+.ai2{position:absolute;left:64px;right:64px;top:50%;transform:translateY(-50%);display:flex;gap:24px;align-items:stretch}
+.aicard{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:24px 28px;display:flex;flex-direction:column;gap:10px}
+.aicard .ay{font-size:54px;font-weight:800;color:var(--cyan);line-height:1.1;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.aicard .an{font-size:30px;font-weight:750;line-height:1.45}
+.aicard .an b{color:var(--gold)}
+.aicard .ad{font-size:23px;line-height:1.75;color:var(--muted);margin-top:8px}
+.aicard .ad b{color:var(--text);font-weight:650}
+
+/* ---------- 16 AI赢了，人类为何还要下棋 ---------- */
+.why{position:absolute;left:64px;right:64px;top:114px;bottom:46px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.why-top{display:flex;gap:22px;align-items:stretch}
+.why-analogy{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 24px;
+  display:flex;flex-direction:column;justify-content:center}
+.why-analogy .wa-t{font-size:18px;color:var(--cyan);font-weight:700;margin-bottom:6px}
+.why-analogy .wa-q{font-size:27px;font-weight:750;line-height:1.5}
+.why-analogy .wa-q b{color:var(--gold)}
+.why-analogy .wa-s{font-size:20px;line-height:1.65;color:var(--muted);margin-top:6px}
+.why-pics{display:flex;gap:14px;flex:none}
+.why-pics figure{position:relative;width:200px;height:152px;border-radius:14px;overflow:hidden;border:1px solid var(--line);flex:none}
+.why-pics img{width:100%;height:100%;object-fit:cover;display:block}
+.why-pics figcaption{position:absolute;left:0;right:0;bottom:0;padding:5px 10px;font-size:14px;text-align:center;
+  background:linear-gradient(transparent,rgba(4,7,15,.88))}
+.why-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.why-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 24px}
+.why-card h3{font-size:24px;font-weight:750;color:var(--gold);margin-bottom:6px}
+.why-card p{font-size:20.5px;line-height:1.68}
+
+/* ---------- 17 启示 ---------- */
+.insight-wrap{position:absolute;left:100px;right:100px;top:136px;bottom:76px;display:flex;flex-direction:column;
+  justify-content:center;gap:28px;text-align:center}
+.iq{font-size:35px;line-height:1.66;font-weight:700}
+.iq em{font-style:normal;color:var(--gold)}
+.irow{font-size:25px;line-height:1.7;color:var(--muted)}
+.irow b{color:var(--cyan);font-weight:700}
+.ifoot{font-size:31px;font-weight:750;color:var(--gold);letter-spacing:.02em}
+
+/* ---------- 18 五子棋任务 ---------- */
+.g5{position:absolute;left:64px;right:64px;top:118px;bottom:46px;display:flex;gap:30px;align-items:center}
+.g5-left{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.g5-left .prompt-card .pc-b{font-size:18.5px}
+.steps4{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.st4{display:flex;align-items:center;gap:10px;font-size:19.5px;line-height:1.5}
+.st4 i{font-style:normal;width:25px;height:25px;border-radius:8px;background:rgba(55,226,213,.14);
+  color:var(--cyan);font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.g5-right{width:456px;flex:none}
+.g5-right img{width:100%;border-radius:16px;border:1px solid var(--line);display:block;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+
+/* ---------- 19 推广到五子棋 ---------- */
+.g5e{position:absolute;left:64px;right:64px;top:116px;bottom:46px;display:flex;gap:28px;align-items:center}
+.g5e-left{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.diff{display:flex;gap:12px}
+.dcol{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.dcol .dh{font-size:14px;color:var(--muted);margin-bottom:3px;letter-spacing:.04em}
+.dcol .dv{font-size:21px;font-weight:700;line-height:1.45}
+.dcol .dv b{color:var(--gold)}
+.gline{font-size:22px;line-height:1.62}
+.gline b{color:var(--cyan)}
+.formula{font-size:29px;font-weight:800;line-height:1.4;white-space:nowrap}
+.formula .own{color:var(--gold)} .formula .opp{color:var(--red)} .formula .minus{color:var(--muted);padding:0 8px}
+.pat-card{width:530px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 24px}
+.pat-card .pch{font-size:17px;font-weight:700;color:var(--cyan);margin-bottom:4px;display:flex;justify-content:space-between;align-items:baseline}
+.pat-card .pch span{color:var(--muted);font-weight:500;font-size:13.5px}
+.pat{display:grid;grid-template-columns:68px 1fr 56px;align-items:center;gap:12px;padding:3px 0}
+.pat .pn{font-size:18.5px;font-weight:750}
+.pat .pv{font-size:16.5px;color:var(--gold);font-weight:750;text-align:right;font-variant-numeric:tabular-nums}
+.stones{display:flex;gap:6px;align-items:center;height:26px}
+.st{width:24px;height:24px;border-radius:50%;flex:none}
 .st.b{background:radial-gradient(circle at 32% 30%,#ffe6a6,var(--gold));box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .st.w{background:radial-gradient(circle at 32% 30%,#5a6c8c,#222f47);box-shadow:0 1px 4px rgba(0,0,0,.45)}
 .st.e{border:1.5px dashed #3b4f75;background:transparent}
 
-/* ---------- 活动3 / 提示词 ---------- */
-.prompt-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-top:12px}
-.prompt-card .pc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.prompt-card .pc-t{font-size:14.5px;color:var(--cyan);font-weight:700;letter-spacing:.05em}
-.prompt-card .pc-b{font-size:16px;line-height:1.68;color:var(--text);background:#0a1224;border-radius:9px;padding:10px 13px}
-.mini-act{font-size:13.5px;padding:5px 10px;border-radius:8px;border:1px solid rgba(55,226,213,.4);
-  background:rgba(55,226,213,.1);color:var(--cyan);cursor:pointer}
-.mini-act:hover{background:rgba(55,226,213,.2)}
-.site-list{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
-.site{font-size:14.5px;padding:6px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
-.site b{color:var(--text);font-weight:600}
-
-/* ---------- 特性网格 ---------- */
-.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.fcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-height:138px;
-  display:flex;flex-direction:column;gap:7px;transition:.15s}
-.fcard:hover{border-color:var(--cyan);transform:translateY(-2px)}
-.fcard .ft{font-size:19px;font-weight:750;color:var(--text)}
-.fcard .fd{font-size:15px;line-height:1.6;color:var(--muted)}
-.fcard .fi{font-size:22px;color:var(--cyan)}
-
-/* ---------- 启示 / 结束 ---------- */
-.quote-big{font-size:29px;line-height:1.75;font-weight:650;letter-spacing:.01em}
-.quote-big em{font-style:normal;color:var(--gold)}
-.quote-mark{font-size:78px;line-height:.6;color:rgba(55,226,213,.5);font-family:Georgia,serif}
-.insight{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
-.insight .ic{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;font-size:18px;line-height:1.65;color:var(--muted)}
-.insight .ic b{color:var(--text)}
+/* ---------- 20 结束 ---------- */
 .slide.end{background:radial-gradient(820px 480px at 50% 10%,rgba(55,226,213,.14),transparent 65%)}
-.end-inner{position:absolute;left:0;right:0;top:214px;text-align:center;padding:0 120px}
-.end-big{font-size:68px;font-weight:800;letter-spacing:.04em;line-height:1.25}
+.end-inner{position:absolute;left:0;right:0;top:240px;text-align:center;padding:0 120px}
+.end-big{font-size:70px;font-weight:800;letter-spacing:.04em;line-height:1.25}
 .end-big span{color:var(--gold)}
 .end-cn{margin-top:26px;font-size:22px;color:var(--muted);letter-spacing:.06em;line-height:1.8}
-.end-foot{position:absolute;left:0;right:0;bottom:78px;text-align:center;font-size:16px;color:var(--muted);letter-spacing:.1em}
 
 /* ---------- 页脚控件 ---------- */
 .pager{position:absolute;right:24px;bottom:12px;z-index:10;font-size:14px;color:var(--muted);
@@ -360,7 +468,6 @@ table.cmp td.hi{color:var(--gold);font-weight:700}
 .overlay.show{opacity:1;visibility:visible}
 .ov-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .ov-head h2{font-size:30px;letter-spacing:.06em}
-.ov-head h2 small{font-size:13px;color:var(--muted);letter-spacing:.3em;margin-left:10px;font-weight:500}
 .ov-head span{font-size:14px;color:var(--muted)}
 .toc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
 .toc-item{border:1px solid var(--soft);border-radius:12px;padding:11px 15px;cursor:pointer;
@@ -392,610 +499,440 @@ table.cmp td.hi{color:var(--gold);font-weight:700}
 <div id="viewport">
   <div id="stage">
 
-    <!-- ============ 1 封面 ============ -->
+    <!-- ============ 01 封面 ============ -->
     <section class="slide cover noanim active" data-title="封面 · 人工智能如何下棋？">
       <div class="cover-inner">
-        <div class="kicker">科技课 · 人工智能专题</div>
-        <h1>人工智能<br><span>如何下棋？</span></h1>
-        <p class="cover-sub">从井字棋到 AlphaGo：看 AI 如何“计算”下一步</p>
-        <p class="cover-meta">重庆市第八中学校 · 裴博文</p>
+        <h1>人工智能<br>如何下棋？</h1>
+        <p class="cover-sub">裴博文 · 重庆市第八中学校</p>
       </div>
-      <svg class="cover-orn" viewBox="0 0 440 500" fill="none">
-        <defs>
-          <linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#37e2d5"/><stop offset="1" stop-color="#5b9dff"/>
-          </linearGradient>
-        </defs>
-        <g opacity=".85" stroke="url(#cg1)" stroke-width="2.5">
-          <rect x="175" y="26" width="90" height="90" rx="12"/>
-          <rect x="24" y="202" width="84" height="84" rx="12"/>
-          <rect x="178" y="202" width="84" height="84" rx="12"/>
-          <rect x="332" y="202" width="84" height="84" rx="12"/>
-          <rect x="98" y="372" width="72" height="72" rx="11"/>
-          <rect x="240" y="372" width="72" height="72" rx="11"/>
-          <path d="M220 116 L66 202 M220 116 L220 202 M220 116 L374 202"/>
-          <path d="M66 286 L66 340 L134 372 M220 286 L220 372 M374 286 L374 340 L312 372"/>
-        </g>
-        <g opacity=".9" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="34" text-anchor="middle">
-          <text x="220" y="86" fill="#37e2d5">X</text>
-          <text x="66" y="258" fill="#ffd166">O</text>
-          <text x="220" y="258" fill="#37e2d5">X</text>
-          <text x="374" y="258" fill="#ffd166">O</text>
-          <text x="134" y="418" fill="#37e2d5">X</text>
-          <text x="276" y="418" fill="#ffd166">O</text>
-        </g>
-        <circle cx="220" cy="116" r="5" fill="#37e2d5"/>
-      </svg>
-    </section>
-
-    <!-- ============ 2 历史 ============ -->
-    <section class="slide" data-title="机器是怎么学会下棋的？">
-      <div class="head"><div class="bar"></div><h2>机器是怎么学会下棋的？</h2><span class="tag">情境导入</span></div>
-      <div class="pad center-v">
-        <div class="cards4">
-          <div class="tcard step on"><div class="yr">1948</div><div class="tt">图灵的棋局</div>
-            <div class="ds">图灵写了一个国际象棋程序，和好友对弈。虽然输给了人类，却拉开了 AI 下棋的序幕。</div></div>
-          <div class="tcard step"><div class="yr">1997</div><div class="tt">深蓝战胜人类冠军</div>
-            <div class="ds">IBM“深蓝”战胜国际象棋世界冠军卡斯帕罗夫，AI 首次在特定领域超越人类顶尖水平。</div></div>
-          <div class="tcard step"><div class="yr">2016</div><div class="tt">AlphaGo 对战李世石</div>
-            <div class="ds">4 : 1 战胜围棋世界冠军李世石，深度学习让 AI 学会了“判断盘面形势”。</div></div>
-          <div class="tcard step"><div class="yr">2017</div><div class="tt">AlphaGo Zero</div>
-            <div class="ds">不学人类棋谱，从零开始自我对弈，超越了 AlphaGo。</div></div>
-        </div>
-        <div class="hint-strip step">它们的共同点：不是靠“感觉”，而是靠<b>计算</b>——这正是今天要揭开的秘密。</div>
+      <div class="cover-photo">
+        <img src="./assets/cover.jpg" alt="机械臂拿着棋子">
       </div>
     </section>
 
-    <!-- ============ 3 路线 ============ -->
-    <section class="slide" data-title="今天，我们像 AI 一样下一盘棋">
-      <div class="head"><div class="bar"></div><h2>今天，我们像 AI 一样下一盘棋</h2><span class="tag">本课路线</span></div>
-      <div class="pad center-v">
-        <div class="route">
-          <div class="station step on"><div class="no">01</div><div class="nm">体验</div><div class="tm">井字棋对战 · 8 分钟</div>
-            <div class="ds">和 0~5 段 AI 过招，观察它强在哪里。</div></div>
-          <div class="station step"><div class="no">02</div><div class="nm">建模</div><div class="tm">构建博弈树 · 8 分钟</div>
-            <div class="ds">把残局 A 之后的所有变化，一层层摆成一棵树。</div></div>
-          <div class="station step"><div class="no">03</div><div class="nm">推理</div><div class="tm">Minimax 推演 · 8 分钟</div>
-            <div class="ds">从终局倒推，给每个棋盘算出价值。</div></div>
-          <div class="station step"><div class="no">04</div><div class="nm">创造</div><div class="tm">大模型编程 · 6 分钟</div>
-            <div class="ds">借助大模型，做出你自己的井字棋 AI。</div></div>
+    <!-- ============ 02 AI 下棋的历史 ============ -->
+    <section class="slide" data-title="AI 下棋的历史">
+      <div class="head"><span class="bar"></span><h2>AI 下棋的历史</h2></div>
+      <div class="hist">
+        <div class="hrow step">
+          <div class="yr">1948</div>
+          <div class="ht">图灵写下第一个计算机下棋程序的想法。那时计算机还不能真正下棋，但“<b>让机器思考棋局</b>”的想法已经出现了。</div>
+          <img class="portrait" src="./assets/turing.jpg" alt="图灵">
         </div>
-        <div class="goals step">
-          <div class="goal"><div class="gt">计算思维</div><div class="gd">像 AI 一样用搜索与评估分析问题，理解决策背后的推理链。</div></div>
-          <div class="goal"><div class="gt">数字化学习与创新</div><div class="gd">用可视化建模工具和大模型动手实践，把想法变成程序。</div></div>
-          <div class="goal"><div class="gt">信息社会责任</div><div class="gd">辩证看待人机关系，树立“AI 为人服务”的价值观。</div></div>
+        <div class="hrow step">
+          <div class="yr">1997</div>
+          <div class="ht">IBM 的<b>深蓝</b>与当时的世界冠军卡斯帕罗夫对弈，以 3.5 : 2.5 获胜，第一次在正式比赛中击败世界冠军。</div>
+          <img src="./assets/deepblue.jpg" alt="深蓝">
         </div>
       </div>
     </section>
 
-    <!-- ============ 4 活动1 游戏 ============ -->
-    <section class="slide" data-title="活动 1 · 你能打败几段 AI？">
-      <div class="head"><div class="bar"></div><h2>活动 1 · 你能打败几段 AI？</h2><span class="tag">体验探究</span></div>
-      <div class="game-body">
-        <div class="game-left">
-          <p class="brief">你执 <b>X</b> 先手，AI 执 <b>O</b>。每回合限时 30 秒。</p>
-          <div class="rules">
-            <div class="rule"><i>1</i><span>段位从 0 段打起，赢一局升一段。</span></div>
-            <div class="rule"><i>2</i><span>每个段位有 3 次机会，输棋或平局扣 1 次。</span></div>
-            <div class="rule"><i>3</i><span>3 次机会用完，看看你的最终段位。</span></div>
-            <div class="rule"><i>4</i><span>留意右侧 AI 的“搜索局面数”和用时，它们藏着段位的秘密。</span></div>
-          </div>
-          <a class="act ghost no-advance" href="./tools/tictactoe.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;align-self:flex-start;margin-top:10px">独立工具版 ↗</a>
+    <!-- ============ 03 活动1：井字棋对战 ============ -->
+    <section class="slide" data-title="活动 1：井字棋对战">
+      <div class="head"><span class="bar"></span><h2>活动 1：井字棋对战</h2></div>
+      <div class="g-body">
+        <div class="g-left">
+          <div class="g-lt">游戏规则</div>
+          <ul>
+            <li>段位 0 ~ 5</li>
+            <li>每个段位 3 次挑战机会</li>
+          </ul>
+          <div class="g-tip">你在棋盘上落 X，AI 落 O。<br>从 0 段开始，观察它怎么走。</div>
         </div>
-        <div class="game-screen no-advance">
-          <div class="board play" id="gameBoard" aria-label="井字棋对局"></div>
-          <div class="game-side">
-            <div id="gameStatus">轮到你（X）落子</div>
-            <div class="stat-row">
+        <div class="g-screen no-advance" id="gameArea">
+          <div class="board g-board" id="gameBoard"></div>
+          <div class="g-side">
+            <div class="g-status" id="gameStatus">点击「开始挑战」开始游戏</div>
+            <div class="g-stats">
               <div class="stat"><div class="k">当前段位</div><div class="v gold" id="gLevel">0 段</div></div>
-              <div class="stat"><div class="k">剩余机会</div><div class="v" id="gChances">♥ ♥ ♥</div></div>
-            </div>
-            <div class="stat-row">
-              <div class="stat"><div class="k">回合计时</div><div class="v" id="gameTimer">30 s</div></div>
+              <div class="stat"><div class="k">剩余机会</div><div class="v" id="gChances">—</div></div>
               <div class="stat"><div class="k">AI 搜索局面数</div><div class="v" id="gNodes">—</div></div>
+              <div class="stat"><div class="k">AI 搜索用时</div><div class="v" id="gTime">—</div></div>
             </div>
-            <div class="level-chips" id="gChips"></div>
-            <div class="row">
-              <button class="act" id="gNext" style="display:none">再来一局</button>
-              <button class="act ghost" id="gRestart">重新开始</button>
+            <div class="g-chips"><span class="lb">段位</span><span id="gChips" class="row" style="gap:6px;flex-wrap:nowrap"></span></div>
+            <div class="g-btns">
+              <button class="act primary" id="gStart">开始挑战</button>
+              <button class="act ghost" id="gReset">重置</button>
             </div>
-            <div class="log" id="gLog"><div class="lg-head">AI 搜索记录</div></div>
+            <div class="g-log" id="gLog"><div class="lg-head">AI 搜索记录</div></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 5 活动1 思考 ============ -->
-    <section class="slide" data-title="AI 下棋时，脑子里在想什么？" data-start="0">
-      <div class="head"><div class="bar"></div><h2>AI 下棋时，脑子里在想什么？</h2><span class="tag">活动 1 · 思考</span></div>
-      <div class="pad">
-        <p class="brief" style="margin-bottom:18px">先投票：选出你认可的 AI 下棋方式。</p>
-        <div class="opts no-advance">
-          <div class="opt" data-opt="A"><div class="ok">A · 背棋谱</div><div class="od">把人类下过的棋谱都记下来，照着谱下。</div></div>
-          <div class="opt" data-opt="B"><div class="ok">B · 凭感觉</div><div class="od">像人一样靠经验和直觉，觉得哪里好就下哪里。</div></div>
-          <div class="opt" data-opt="C"><div class="ok">C · 计算预测</div><div class="od">把之后的每一种可能都摆出来算一遍，再挑最好的一步。</div></div>
-        </div>
-        <div class="answer step">答案：<b>C · 计算与预测</b>。AI 不是背棋谱，也不是凭感觉——它把之后所有可能的变化摆成一棵树，逐一比较，再选最好的一步。<br><span class="muted" style="font-size:18px">段位越高，它“看”得越远、算得越多。</span></div>
-      </div>
-    </section>
-
-    <!-- ============ 6 博弈树 ============ -->
-    <section class="slide" data-title="把所有可能，摆成一棵树" data-start="0">
-      <div class="head"><div class="bar"></div><h2>把所有可能，摆成一棵树</h2><span class="tag">概念 · 博弈树</span></div>
-      <div class="pad">
-        <div style="display:grid;grid-template-columns:470px 1fr;gap:34px;height:100%">
-          <div>
-            <div class="def-box" style="padding:18px 22px">
-              <div class="dt">博弈树 GAME TREE</div>
-              <div class="dd" style="font-size:22px">描述顺序博弈的树形结构：根节点是当前棋盘，每一条分支是一种走法，叶子是终局。</div>
-            </div>
-            <p class="brief" style="margin-top:22px">棋盘 A 轮到 X 落子，后续变化有多少种？<br>先把 9 个格子全部下完试试看：</p>
-            <div class="formula" style="font-size:35px;font-weight:800;color:var(--gold);margin-top:14px;letter-spacing:.02em;font-variant-numeric:tabular-nums" id="factText">9 × 8 × 7 × ⋯ × 2 × 1</div>
-            <div class="step" style="font-size:39px;font-weight:800;color:var(--cyan);margin-top:4px;font-variant-numeric:tabular-nums">= 9! = 362,880</div>
-            <p class="small step" style="margin-top:14px;font-size:17px">这还没考虑“中途获胜就结束”的情况。把每一步都算完，靠人脑几乎不可能——计算机最擅长的正是这种重复计算。</p>
+    <!-- ============ 04 活动1：思考题 ============ -->
+    <section class="slide" data-title="活动 1：井字棋对战思考题">
+      <div class="head"><span class="bar"></span><h2>活动 1：井字棋对战思考题</h2></div>
+      <div class="q-wrap no-advance">
+        <div class="q step">
+          <div class="qq"><span class="n">1</span><span>随着 AI 段位提升，它思考的时间越来越短、越来越长，还是没有变化？</span></div>
+          <div class="opts" data-q="1">
+            <button class="opt">越来越短</button><button class="opt">越来越长</button><button class="opt">没有变化</button>
           </div>
-          <div class="no-advance" style="display:flex;align-items:center;justify-content:center">
-            <svg viewBox="0 0 560 330" width="560" height="360">
-              <defs>
-                <radialGradient id="ndg" cx="50%" cy="40%" r="70%">
-                  <stop offset="0" stop-color="#1c355e"/><stop offset="1" stop-color="#0e182c"/>
-                </radialGradient>
-              </defs>
-              <g stroke="#2c4570" stroke-width="2.5" fill="none">
-                <path d="M280 72 L280 102 M280 102 L120 126 M280 102 L280 126 M280 102 L440 126"/>
-                <path d="M120 168 L54 228 M120 168 L110.5 228 M120 168 L167 228"/>
-                <path d="M280 168 L224 228 M280 168 L280 228 M280 168 L337 228"/>
-                <path d="M440 168 L393 228 M440 168 L449.5 228 M440 168 L506 228"/>
-              </g>
-              <g fill="url(#ndg)" stroke="#37e2d5" stroke-width="2">
-                <rect x="225" y="26" width="110" height="46" rx="11"/>
-                <rect x="76" y="126" width="88" height="42" rx="10"/>
-                <rect x="236" y="126" width="88" height="42" rx="10"/>
-                <rect x="396" y="126" width="88" height="42" rx="10"/>
-              </g>
-              <g fill="url(#ndg)" stroke="#5b9dff" stroke-width="1.5">
-                <rect x="31" y="228" width="46" height="34" rx="8"/><rect x="87" y="228" width="46" height="34" rx="8"/><rect x="144" y="228" width="46" height="34" rx="8"/>
-                <rect x="201" y="228" width="46" height="34" rx="8"/><rect x="257" y="228" width="46" height="34" rx="8"/><rect x="314" y="228" width="46" height="34" rx="8"/>
-                <rect x="370" y="228" width="46" height="34" rx="8"/><rect x="427" y="228" width="46" height="34" rx="8"/><rect x="483" y="228" width="46" height="34" rx="8"/>
-              </g>
-              <g font-family="PingFang SC,Microsoft YaHei,sans-serif" text-anchor="middle">
-                <text x="280" y="55" fill="#37e2d5" font-size="15" font-weight="700">当前棋盘 A</text>
-                <text x="120" y="152" fill="#94a8cc" font-size="14">走法 B</text>
-                <text x="280" y="152" fill="#94a8cc" font-size="14">走法 C</text>
-                <text x="440" y="152" fill="#94a8cc" font-size="14">走法 D</text>
-                <text x="280" y="302" fill="#94a8cc" font-size="15">…… 一层层展开，直到终局</text>
-              </g>
-            </svg>
+        </div>
+        <div class="q step">
+          <div class="qq"><span class="n">2</span><span>不同段位的 AI，下棋时各有什么特点？</span></div>
+          <div class="ans step">低段位：短视，缺乏策略；高段位：有前瞻性、战略性。</div>
+        </div>
+        <div class="q step">
+          <div class="qq"><span class="n">3</span><span>AI 下棋时是如何思考的？是靠背棋谱？靠感觉和经验？还是其他办法？</span></div>
+          <div class="hook">
+            <span class="hk">背棋谱</span><span class="hk">感觉经验</span><span class="hk">其他办法</span>
+            <span class="ar">→</span><span class="qm">？</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 7 活动2 构建 ============ -->
-    <section class="slide" data-title="活动 2 · 残局 A 之后有多少种可能？">
-      <div class="head"><div class="bar"></div><h2>活动 2 · 残局 A 之后有多少种可能？</h2><span class="tag">建模 · 博弈树</span></div>
-      <div class="build-body">
-        <div class="build-left">
-          <p class="brief">残局 <b>A</b>，轮到先手 <b>X</b> 落子。<br>点击棋盘上的空格，把双方之后的每一种应对逐层展开。</p>
-          <div class="progress-line"><span>已构建棋盘</span><b id="buildProg">1 / 11</b></div>
-          <div class="tree-hint" id="treeHint">点击棋盘 A 的任意空格，放出 X 的第一步。</div>
+    <!-- ============ 05 如何通过计算做预测 ============ -->
+    <section class="slide" data-title="活动 1：如何通过计算做预测？">
+      <div class="head"><span class="bar"></span><h2>活动 1：井字棋对战 —— 如何通过计算做预测？</h2></div>
+      <div class="grow" id="growTree">
+        <div class="gstep step" id="gr0"></div>
+        <div class="gstep step" id="gr1"></div>
+        <div class="gstep step" id="gr2"></div>
+      </div>
+    </section>
+
+    <!-- ============ 06 整个博弈树 ============ -->
+    <section class="slide" data-title="活动 1：整个博弈树">
+      <div class="head"><span class="bar"></span><h2>活动 1：井字棋对战 —— 整个博弈树</h2></div>
+      <div class="s6">
+        <div class="s6-right"><div id="bigTree" class="step"></div></div>
+        <div class="s6-left">
+          <div class="def step"><b>博弈树</b>：一种用于描述顺序博弈的树形结构图。</div>
+          <div class="calc c1 step">9 × 8 × 7 × 6 × 5 × 4 × 3 × 2 × 1</div>
+          <div class="calc c2 step">= 9!</div>
+          <div class="calc c3 step">= 362880</div>
+          <div class="calc c4 step">（不考虑中途获胜的情况）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 活动2：博弈树构建 ============ -->
+    <section class="slide" data-title="活动 2：博弈树构建">
+      <div class="head"><span class="bar"></span><h2>活动 2：博弈树构建</h2></div>
+      <div class="b-body">
+        <div class="b-left">
+          <div class="brief" style="font-size:21px">残局 <b>A</b>，先手 <b>X</b> 落子。</div>
+          <div class="brief" style="margin-top:10px;font-size:19px;color:var(--muted)">从棋盘库拖出棋盘，<br>放进对应的虚线格子。</div>
+          <div class="prog-line"><span>已放置棋盘</span><b id="buildProg">1 / 11</b></div>
+          <div class="b-hint" id="buildHint">从左边棋盘库拖一个棋盘到虚线格子里。</div>
           <div class="row">
             <button class="act ghost" id="buildReset">重置</button>
-            <a class="act" href="./tools/gametree.html" target="_blank" style="text-decoration:none">拖拽版练习 ↗</a>
+            <button class="act" id="buildCheck">检查</button>
           </div>
         </div>
-        <div class="tree-wrap no-advance" id="buildTree" style="width:100%;height:466px"></div>
-      </div>
-    </section>
-
-    <!-- ============ 8 C 的两种走法 ============ -->
-    <section class="slide" data-title="棋盘 C 的两种走法，E 和 F 有区别吗？" data-start="0">
-      <div class="head"><div class="bar"></div><h2>棋盘 C 的两种走法，E 和 F 有区别吗？</h2><span class="tag">活动 2 · 思考</span></div>
-      <div class="pad">
-        <div style="display:grid;grid-template-columns:450px 1fr;gap:30px">
-          <div>
-            <p class="brief">棋盘 C 轮到 <b>O</b> 落子，它可以走到 E，也可以走到 F。<br>看起来只差一格，结局却完全不同。</p>
-            <div class="answer step" style="margin-top:22px;font-size:19.5px;padding:16px 20px">
-              对 <b>O</b> 来说，<b>E 明显更好</b>：走到 E 还能守成平局，走到 F 则让 X 下一步直接获胜。<br>
-              <span class="muted" style="font-size:17px">可计算机需要给每个棋盘打一个分，才能判断“哪个更好”——这就是<b>棋盘价值</b>。</span>
-            </div>
+        <div class="b-stage no-advance" id="bStage">
+          <div class="palette">
+            <div class="ph">棋盘库</div>
+            <div class="pal-list" id="bPalette"></div>
           </div>
-          <div class="no-advance">
-            <div style="display:flex;justify-content:center;margin-bottom:8px">
-              <div class="bst"><div class="blbl">C · 轮到 O 落子</div><div class="board mid" data-board="C" data-new="5"></div></div>
-            </div>
-            <div class="branch" style="justify-content:center;margin-bottom:14px">
-              <div class="bst"><div class="blbl">E</div><div class="board mid" data-board="E" data-new="4"></div></div>
-              <span class="barrow">→</span>
-              <div class="bst"><div class="blbl dim">I · 终局</div><div class="board mid" data-board="I"></div></div>
-              <span style="margin-left:14px;font-size:21px;font-weight:800;color:var(--gold)">平局</span>
-            </div>
-            <div class="branch" style="justify-content:center">
-              <div class="bst"><div class="blbl">F</div><div class="board mid" data-board="F" data-new="6"></div></div>
-              <span class="barrow">→</span>
-              <div class="bst"><div class="blbl dim">J · 终局</div><div class="board mid" data-board="J" data-win="1"></div></div>
-              <span style="margin-left:14px;font-size:21px;font-weight:800;color:var(--red)">X 胜</span>
-            </div>
-          </div>
+          <div id="bTree"></div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 9 棋盘价值 小测 ============ -->
-    <section class="slide" data-title="终局怎么用数字表示？">
-      <div class="head"><div class="bar"></div><h2>终局怎么用数字表示？</h2><span class="tag">概念 · 棋盘价值</span></div>
-      <div class="q-body">
-        <div>
-          <div class="def-box">
-            <div class="dt">棋盘价值 VALUE</div>
-            <div class="dd">在当前棋盘状态下，假设双方之后都采取<em>最优策略</em>，最终结果的数值化表示。</div>
+    <!-- ============ 08 活动2 思考题分析 ============ -->
+    <section class="slide" data-title="活动 2 思考题分析">
+      <div class="head"><span class="bar"></span><h2>活动 2 思考题分析</h2></div>
+      <div class="s8">
+        <div class="s8-left">
+          <p>对棋盘 C 来说，棋盘 E 和 F 是有区别的。</p>
+          <p class="step">对计算机来说，如何衡量这种区别？</p>
+          <p class="step">需要学会评估不同棋盘的好坏，应该如何评估？</p>
+        </div>
+        <div class="diagram">
+          <div class="dwrap" style="left:169px;top:0"><div class="dn">C</div><div class="board" data-board="C"></div></div>
+          <div class="dwrap" style="left:64px;top:146px"><div class="dn">E</div><div class="board" data-board="E"></div></div>
+          <div class="dwrap" style="left:274px;top:146px"><div class="dn">F</div><div class="board" data-board="F"></div></div>
+          <div class="dwrap" style="left:64px;top:292px"><div class="dn">I</div><div class="board" data-board="I"></div></div>
+          <div class="dwrap" style="left:274px;top:292px"><div class="dn">J</div><div class="board" data-board="J"></div></div>
+          <svg class="arrs" viewBox="0 0 430 500">
+            <defs><marker id="arr8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5478ad"/></marker></defs>
+            <path class="arr" d="M215,116 L110,143"/>
+            <path class="arr" d="M215,116 L320,143"/>
+            <path class="arr" d="M110,262 L110,289"/>
+            <path class="arr" d="M320,262 L320,289"/>
+          </svg>
+          <div class="valpill step">棋盘价值</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 09 棋盘价值 ============ -->
+    <section class="slide" data-title="棋盘价值">
+      <div class="head"><span class="bar"></span><h2>棋盘价值</h2></div>
+      <div class="mm-body">
+        <div class="mm-left">
+          <div class="step">
+            <div class="mm-lead">假设棋盘价值体现先手 X 的优势：</div>
             <div class="legend">
               <div class="lg p1"><div class="lv">+1</div><div class="lk">X 胜利</div></div>
               <div class="lg z"><div class="lv">0</div><div class="lk">平局</div></div>
               <div class="lg m1"><div class="lv">−1</div><div class="lk">X 失败</div></div>
             </div>
           </div>
-          <p class="small" style="margin-top:18px;font-size:16.5px">设定：价值体现先手 X 的优势（换成体现 O 的优势也可以，只要全课统一）。</p>
-        </div>
-        <div class="no-advance">
-          <p class="brief" style="font-size:19px;margin-bottom:12px">给下面三个终局打分（点选一个数字）：</p>
-          <div class="quiz-row">
-            <div class="qcard" data-q="J" data-ans="1">
-              <div class="qname">终局 ①</div><div class="board" data-board="J" data-win="1"></div>
-              <div class="qbtns"><button class="qbtn" data-v="1">+1</button><button class="qbtn" data-v="0">0</button><button class="qbtn" data-v="-1">−1</button></div>
-              <div class="q-why"></div>
-            </div>
-            <div class="qcard" data-q="I" data-ans="0">
-              <div class="qname">终局 ②</div><div class="board" data-board="I"></div>
-              <div class="qbtns"><button class="qbtn" data-v="1">+1</button><button class="qbtn" data-v="0">0</button><button class="qbtn" data-v="-1">−1</button></div>
-              <div class="q-why"></div>
-            </div>
-            <div class="qcard" data-q="H" data-ans="-1">
-              <div class="qname">终局 ③</div><div class="board" data-board="H" data-win="1"></div>
-              <div class="qbtns"><button class="qbtn" data-v="1">+1</button><button class="qbtn" data-v="0">0</button><button class="qbtn" data-v="-1">−1</button></div>
-              <div class="q-why"></div>
-            </div>
+          <div class="mm-q step">中间的棋盘，价值怎么得到？</div>
+          <div class="def-box step">
+            <div class="dt">棋盘价值</div>
+            <div class="dd">在当前棋盘状态下，假设双方之后都采取<em>最优策略</em>，最终结果的数值化表示。</div>
           </div>
-          <div class="fb" id="quizFb"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 10 Minimax 推演 ============ -->
-    <section class="slide" data-title="倒着推：每一步的价值是多少？">
-      <div class="head"><div class="bar"></div><h2>倒着推：每一步的价值是多少？</h2><span class="tag">推理 · Minimax</span></div>
-      <div class="mm-body">
-        <div>
-          <p class="brief">先把终局的分写好，再从下往上倒推：</p>
-          <div class="mm-rule">
-            <div class="mmr"><span class="k max">MAX</span><span>轮到 <b style="color:var(--cyan)">X（先手）</b>：在子节点里选价值<b style="color:var(--cyan)">最大</b>的。</span></div>
-            <div class="mmr"><span class="k min">MIN</span><span>轮到 <b style="color:var(--gold)">O（后手）</b>：在子节点里选价值<b style="color:var(--gold)">最小</b>的。</span></div>
-          </div>
-          <div class="mm-note" id="mmNote">现在每个棋盘还没有分数。点“下一步”，从最底下的终局开始打分。</div>
           <div class="mm-ctrl no-advance">
             <button class="act" id="mmNext">下一步</button>
             <button class="act ghost" id="mmAuto">自动演示</button>
             <button class="act ghost" id="mmReset">重置</button>
             <span class="mm-prog" id="mmProg">0 / 4</span>
           </div>
+          <div class="mm-note" id="mmNote"></div>
         </div>
-        <div class="tree-wrap no-advance" id="mmTree" style="width:100%;height:466px"></div>
+        <div id="mmTree" class="tree-wrap"></div>
       </div>
     </section>
 
-    <!-- ============ 11 Minimax 策略 ============ -->
-    <section class="slide" data-title="这就是 Minimax 算法">
-      <div class="head"><div class="bar"></div><h2>这就是 Minimax 算法</h2><span class="tag">推理 · 下棋策略</span></div>
-      <div class="pad">
-        <div style="display:grid;grid-template-columns:1fr 400px;gap:30px">
-          <div class="rule-list">
-            <div class="rulecard step on"><div class="rn">1</div><div class="rt"><b>终局先打分</b>：X 胜 +1、平局 0、X 负 −1。</div></div>
-            <div class="rulecard step"><div class="rn">2</div><div class="rt"><b>从下往上倒推</b>：轮到自己取<em>最大</em>（MAX），轮到对手取<em>最小</em>（MIN）。</div></div>
-            <div class="rulecard step"><div class="rn">3</div><div class="rt"><b>照着分数落子</b>：每一步都选价值最有利的那个子棋盘。每一步都选价值最大的，结果会怎样？</div></div>
-            <div class="answer step" style="margin-top:4px;font-size:19px;padding:14px 18px">
-              残局 A：<b>A = max(+1, 0, −1) = +1</b>。X 选 <b>B（中心格）</b>，立刻连成三子获胜！
-            </div>
-          </div>
-          <div class="no-advance" style="background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;align-items:center;gap:6px">
-            <div style="font-size:14px;color:var(--muted);letter-spacing:.08em">残局 A · 轮到 X（MAX）</div>
-            <div style="display:flex;align-items:center;gap:10px">
-              <div class="board sm" data-board="A"></div>
-              <span style="font-size:24px;font-weight:800;color:var(--green)">+1</span>
-            </div>
-            <div style="font-size:22px;color:var(--muted);line-height:1">↓ X 选中心</div>
-            <div style="display:flex;align-items:center;gap:10px">
-              <div class="board sm" data-board="B" data-new="4" data-win="1"></div>
-              <span style="font-size:24px;font-weight:800;color:var(--green)">+1</span>
-            </div>
-            <div style="margin-top:6px;font-size:16.5px;color:var(--cyan);font-weight:700">最佳走法 B · 直接获胜</div>
-            <div style="font-size:13.5px;color:var(--muted);margin-top:2px">Minimax = Max（自己取最大）+ Min（对手取最小）</div>
-          </div>
+    <!-- ============ 10 学到的下棋策略 ============ -->
+    <section class="slide" data-title="学到的下棋策略？">
+      <div class="head"><span class="bar"></span><h2>学到的下棋策略？</h2></div>
+      <div class="s10">
+        <div class="s10-left">
+          <div class="s10-title">倒推出来的下棋策略</div>
+          <div class="st-b step">根据棋盘最终结果倒推，给每个棋盘赋一个价值。</div>
+          <div class="st-b step">先手 X：选价值<b>最大</b>的棋盘。</div>
+          <div class="st-b step">后手 O：选价值<b>最小</b>的棋盘。</div>
+          <div class="st-sum step">残局 A：A = max(+1, 0, −1) = +1 → X 选 B，直接获胜。</div>
         </div>
+        <div class="s10-right"><div id="stTree" class="tree-wrap"></div></div>
       </div>
     </section>
 
-    <!-- ============ 12 段位与深度 ============ -->
-    <section class="slide" data-title="为什么 5 段 AI 几乎赢不了？">
-      <div class="head"><div class="bar"></div><h2>为什么 5 段 AI 几乎赢不了？</h2><span class="tag">推理 · 搜索深度</span></div>
-      <div class="pad">
-        <div style="display:grid;grid-template-columns:440px 1fr;gap:30px;height:100%">
-          <div>
-            <p class="brief">回到活动 1：段位数字不是随便定的，它代表 AI <b>向前搜索的层数</b>。</p>
-            <div class="rule-list" style="margin-top:16px">
-              <div class="rulecard step on" style="padding:13px 16px"><div class="rn" style="width:32px;height:32px;font-size:16px">0</div><div class="rt" style="font-size:16.5px"><b style="font-size:17px">0 段</b>：随机落子，完全不算。</div></div>
-              <div class="rulecard step" style="padding:13px 16px"><div class="rn" style="width:32px;height:32px;font-size:16px">1</div><div class="rt" style="font-size:16.5px"><b style="font-size:17px">1~4 段</b>：向前看 1~4 层，越深越难缠。</div></div>
-              <div class="rulecard step" style="padding:13px 16px"><div class="rn" style="width:32px;height:32px;font-size:16px">5</div><div class="rt" style="font-size:16.5px"><b style="font-size:17px">5 段</b>：一路搜到终局，等于看完整盘棋。</div></div>
+    <!-- ============ 11 整个博弈树（初始价值 / 段位） ============ -->
+    <section class="slide" data-title="整个博弈树：初始价值与搜索层数">
+      <div class="head"><span class="bar"></span><h2>整个博弈树</h2></div>
+      <div class="s11">
+        <div class="s11-left">
+          <div class="blk">
+            <div class="bk-top">
+              <div class="board mb" id="zeroBoard" style="width:72px;height:72px;font-size:28px"></div>
+              <div class="bk-val">0</div>
             </div>
-            <p class="brief step" style="margin-top:14px;font-size:18.5px">空棋盘的价值是 <b>0</b>：双方都足够聪明，结局就是平局。想赢 5 段，只能等它失误——而它几乎不会。</p>
+            <div class="bk-t" style="margin-top:10px">初始棋盘的价值是 0</div>
+            <div class="bk-s">双方都足够聪明，结果就是平局。</div>
           </div>
-          <div>
-            <div class="bars" style="height:100%;justify-content:center">
-              <div class="small" style="font-size:15px;margin-bottom:2px">从空棋盘出发，搜索各层要看的局面数（不剪枝、不计提前获胜）</div>
-              <div class="brow"><div class="bl"><b>1</b> 层</div><div class="btrack"><div class="bfill" style="--w:22%"></div></div><div class="bn">9</div></div>
-              <div class="brow"><div class="bl"><b>2</b> 层</div><div class="btrack"><div class="bfill" style="--w:42%"></div></div><div class="bn">81</div></div>
-              <div class="brow"><div class="bl"><b>3</b> 层</div><div class="btrack"><div class="bfill" style="--w:63%"></div></div><div class="bn">585</div></div>
-              <div class="brow"><div class="bl"><b>4</b> 层</div><div class="btrack"><div class="bfill" style="--w:82%"></div></div><div class="bn">3,609</div></div>
-              <div class="brow"><div class="bl"><b>5</b> 层</div><div class="btrack"><div class="bfill" style="--w:100%"></div></div><div class="bn" style="color:var(--cyan)">18,729</div></div>
-              <div class="small" style="font-size:14.5px;margin-top:4px">每多往未来看一层，要算的局面就翻几倍——这就是“算得深”的代价。</div>
-            </div>
+          <div class="blk step" style="margin-bottom:0">
+            <div class="bk-t cyan">AI 段位 = 搜索层数</div>
+            <div class="bk-s">0 段随机落子；5 段一路搜到终局，几乎不会输。</div>
           </div>
+        </div>
+        <div class="dep-chart">
+          <div class="dep-head">从空棋盘出发，要看的局面数</div>
+          <div class="brow"><span class="bl">1 段</span><span class="btrack"><i style="--w:22%"></i></span><b>9</b></div>
+          <div class="brow"><span class="bl">2 段</span><span class="btrack"><i style="--w:44%"></i></span><b>81</b></div>
+          <div class="brow"><span class="bl">3 段</span><span class="btrack"><i style="--w:65%"></i></span><b>585</b></div>
+          <div class="brow"><span class="bl">4 段</span><span class="btrack"><i style="--w:84%"></i></span><b>3,609</b></div>
+          <div class="brow last"><span class="bl">5 段</span><span class="btrack"><i style="--w:100%"></i></span><b>18,729</b></div>
+          <div class="dep-note">每多算一层，要看的局面就多好几倍。</div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 13 棋盘变大 ============ -->
-    <section class="slide" data-title="棋盘大一点，难题大多少？">
-      <div class="head"><div class="bar"></div><h2>棋盘大一点，难题大多少？</h2><span class="tag">迁移 · 其他棋类</span></div>
-      <div class="pad center-v">
-        <div class="stat-cards">
-          <div class="scard step on"><div class="sname">井字棋</div><div class="sspec">3 × 3 = 9 格<br>胜利条件：3 子连线</div>
-            <div class="snum">362,880</div><div class="slab">9! 种下棋顺序（不计中途获胜）</div></div>
-          <div class="scard step"><div class="sname">国际象棋</div><div class="sspec">8 × 8 = 64 格，每方 16 枚棋子<br>车、马、象、后、王、兵</div>
-            <div class="snum gold">10<sup>44</sup></div><div class="slab">可能出现的局面数量级</div></div>
-          <div class="scard step"><div class="sname">围棋</div><div class="sspec">19 × 19 = 361 个落点<br>变化极其丰富</div>
-            <div class="snum gold">10<sup>170</sup></div><div class="slab">可能出现的局面数量级</div></div>
-        </div>
-        <div class="hint-strip step">从 9 格到 361 格，把所有变化穷举一遍，已经<b>不可能</b>——AI 必须换一种思路。</div>
-      </div>
-    </section>
-
-    <!-- ============ 14 AlphaGo ============ -->
-    <section class="slide" data-title="穷举走不通，AlphaGo 怎么办？">
-      <div class="head"><div class="bar"></div><h2>穷举走不通，AlphaGo 怎么办？</h2><span class="tag">迁移 · AlphaGo</span></div>
-      <div class="pad center-v">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
-          <div class="tcard step on" style="padding:24px 26px">
-            <div class="yr" style="font-size:34px">2016 · AlphaGo</div>
-            <div class="tt" style="font-size:24px">4 : 1 战胜李世石</div>
-            <div class="ds" style="font-size:18.5px">它的成功源于<b style="color:var(--cyan)">深度学习</b>：用深度神经网络对盘面进行分析，综合全局形势判断棋局优劣，从而选出最佳落点。</div>
+    <!-- ============ 12 活动3：实现带有 AI 的井字棋 ============ -->
+    <section class="slide" data-title="活动 3：实现带有 AI 的井字棋">
+      <div class="head"><span class="bar"></span><h2>活动 3：实现带有 AI 的井字棋</h2></div>
+      <div class="act3">
+        <div class="a3-left">
+          <div class="lead">小组合作，任选一个大模型网站，让 AI 帮你写出井字棋。</div>
+          <div class="site-list no-advance">
+            <a class="site" href="https://www.wenxiaobai.com" target="_blank" rel="noopener"><b>问小白</b><span>www.wenxiaobai.com</span></a>
+            <a class="site" href="https://ai.dangbei.com" target="_blank" rel="noopener"><b>当贝 AI</b><span>ai.dangbei.com</span></a>
+            <a class="site" href="https://chat.baidu.com" target="_blank" rel="noopener"><b>百度文心助手</b><span>chat.baidu.com</span></a>
           </div>
-          <div class="tcard step" style="padding:24px 26px">
-            <div class="yr" style="font-size:34px;color:var(--gold)">2017 · AlphaGo Zero</div>
-            <div class="tt" style="font-size:24px">不靠人类棋谱</div>
-            <div class="ds" style="font-size:18.5px">摒弃人类知识，只知道规则，靠<b style="color:var(--cyan)">自我对弈</b>从零学起，最终超越了 AlphaGo。</div>
+          <div class="prompt-card no-advance">
+            <div class="pc-head"><span class="pc-t">提示词模板</span><button class="mini-act" data-copy>复制</button></div>
+            <div class="pc-b">做一个可以下井字棋的网站</div>
           </div>
+          <button class="vbtn no-advance" id="btnVideo"><span class="pi"></span><span>观看《大模型编程指南》</span><small>1 分 27 秒</small></button>
         </div>
-        <div class="hint-strip step" style="margin-top:22px">
-          思路升级：从“把所有变化<b>算尽</b>”，变成“先<b>学会判断</b>”——哪里值得看、这个局面值多少分。<br>
-          <span class="muted" style="font-size:17px">靠判断剪掉不重要的分支，把算力花在最有希望的变化上。</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 15 人为什么还要下棋 ============ -->
-    <section class="slide" data-title="AI 赢了，人类为什么还要下棋？">
-      <div class="head"><div class="bar"></div><h2>AI 赢了，人类为什么还要下棋？</h2><span class="tag">辩论 · 人机关系</span></div>
-      <div class="pad center-v">
-        <div style="display:grid;grid-template-columns:380px 1fr;gap:26px">
-          <div class="def-box step on" style="display:flex;flex-direction:column;justify-content:center">
-            <div class="dt">一个类比</div>
-            <div class="dd" style="font-size:28px;line-height:1.5">跑步 <span style="color:var(--muted);font-size:20px">vs</span> 汽车</div>
-            <div class="ds" style="font-size:17.5px;color:var(--muted);line-height:1.7;margin-top:8px">汽车比人快得多，但人类依然在奔跑——意义不在超越机器，而在挑战自我。</div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:14px">
-            <div class="rulecard step"><div class="rn" style="font-size:17px">脑</div><div class="rt"><b>智力体操与思维训练</b><br>下棋锻炼逻辑思维、计算能力、全局观、规划能力和抗挫折能力，这个过程不会因为 AI 的存在而打折。</div></div>
-            <div class="rulecard step"><div class="rn" style="font-size:17px">心</div><div class="rt"><b>社交与交流</b><br>和朋友面对面手谈一局，其间的语言互动与情感交流，是冷冰冰的人机对战替代不了的。</div></div>
+        <div class="a3-right">
+          <div class="vposter no-advance" id="videoPoster">
+            <div class="bigplay"><i></i></div>
+            <div class="vt">大模型编程指南</div>
+            <div class="vs">从一句话到能玩的网页 · 01:27</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 16 启示 ============ -->
-    <section class="slide" data-title="AI 的胜利，给我们什么启示？">
-      <div class="head"><div class="bar"></div><h2>AI 的胜利，给我们什么启示？</h2><span class="tag">升华 · 信息社会责任</span></div>
-      <div class="pad center-v">
-        <div class="quote-mark">“</div>
-        <div class="quote-big step on">AI 的胜利，不是智慧的终结，而是<em>解放了我们的大脑</em>，让我们能去追求更高级的智慧。</div>
-        <div class="insight">
-          <div class="ic step"><b>与 AI 协作</b><br>学会用 AI 解决更宏大的问题，比如气候变化、疾病研究。</div>
-          <div class="ic step"><b>AI 为人服务</b><br>科技的最高目标是赋能人类，而非取代人类。</div>
+    <!-- ============ 13 活动3：新特性 ============ -->
+    <section class="slide" data-title="活动 3：添加新特性">
+      <div class="head"><span class="bar"></span><h2>活动 3：实现带有 AI 的井字棋</h2></div>
+      <div class="feat-grid">
+        <div class="fcard step"><div class="ft">对战 AI</div><div class="fd">简单、中等、困难</div></div>
+        <div class="fcard step"><div class="ft">扩展棋盘</div><div class="fd">4 × 4、5 × 5、3D 井字棋</div></div>
+        <div class="fcard step"><div class="ft">特殊规则</div><div class="fd">重力井字棋、道具模式（如封锁格子）</div></div>
+        <div class="fcard step"><div class="ft">视觉效果</div><div class="fd">3D 渲染、不同皮肤</div></div>
+      </div>
+      <div class="feat-foot step">完成后，小组展示。</div>
+    </section>
+
+    <!-- ============ 14 其他棋类 ============ -->
+    <section class="slide" data-title="其他棋类">
+      <div class="head"><span class="bar"></span><h2>其他棋类</h2></div>
+      <div class="other">
+        <div class="gcard step">
+          <h3>国际象棋</h3>
+          <div class="dp">棋盘大小：<b>8 × 8 = 64</b></div>
+          <div class="dp">双方各 16 枚棋子：<b>王、后、车、马、象、兵</b></div>
+          <div class="art"><div id="chessBoard"></div></div>
+        </div>
+        <div class="gcard step">
+          <h3>围棋</h3>
+          <div class="dp">棋盘大小：<b>19 × 19 = 361</b></div>
+          <div class="dp">走法简单，但<b>变化极其丰富</b>。</div>
+          <div class="art"><canvas id="goBoard" width="660" height="660"></canvas></div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 17 活动3 大模型编程 ============ -->
-    <section class="slide" data-title="活动 3 · 让大模型帮你做出井字棋 AI">
-      <div class="head"><div class="bar"></div><h2>活动 3 · 让大模型帮你做出井字棋 AI</h2><span class="tag">创造 · 数字化学习</span></div>
-      <div class="pad">
-        <div style="display:grid;grid-template-columns:440px 1fr;gap:30px">
-          <div>
-            <div class="rule-list" style="gap:10px">
-              <div class="rulecard step on" style="padding:11px 15px"><div class="rn" style="width:30px;height:30px;font-size:15px">1</div><div class="rt" style="font-size:16.5px">小组合作，任选一个大模型网站。</div></div>
-              <div class="rulecard step" style="padding:11px 15px"><div class="rn" style="width:30px;height:30px;font-size:15px">2</div><div class="rt" style="font-size:16.5px">输入提示词，让 AI 生成代码。</div></div>
-              <div class="rulecard step" style="padding:11px 15px"><div class="rn" style="width:30px;height:30px;font-size:15px">3</div><div class="rt" style="font-size:16.5px">复制代码，保存为 <b style="color:var(--cyan)">.html</b> 文件。</div></div>
-              <div class="rulecard step" style="padding:11px 15px"><div class="rn" style="width:30px;height:30px;font-size:15px">4</div><div class="rt" style="font-size:16.5px">双击打开，试玩并检查效果。</div></div>
-            </div>
-            <div class="site-list">
-              <span class="site"><b>问小白</b> wenxiaobai.com</span>
-              <span class="site"><b>当贝 AI</b> ai.dangbei.com</span>
-              <span class="site"><b>百度文心助手</b> chat.baidu.com</span>
-            </div>
-            <div class="row" style="margin-top:14px">
-              <button class="act" id="btnVideo">▶ 观看《大模型编程指南》</button>
-              <span class="small" style="font-size:14px">1 分 27 秒 · 手把手演示</span>
-            </div>
-          </div>
-          <div class="no-advance">
-            <div class="prompt-card step on">
-              <div class="pc-head"><span class="pc-t">基础提示词 · 先跑起来</span><button class="mini-act" data-copy>复制</button></div>
-              <div class="pc-b">做一个可以下井字棋的网站</div>
-            </div>
-            <div class="prompt-card step">
-              <div class="pc-head"><span class="pc-t">进阶提示词 · 更像“AI”</span><button class="mini-act" data-copy>复制</button></div>
-              <div class="pc-b">用 HTML、CSS、JavaScript 写一个单文件的井字棋游戏：我执 X 先手，AI 执 O，AI 用 Minimax 算法，分“简单、中等、困难”三档难度；界面简洁美观，手机和电脑都能玩。</div>
-            </div>
-            <div class="small step" style="margin-top:14px;font-size:15.5px;line-height:1.7">
-              <b style="color:var(--gold)">人主导，AI 辅助</b>：大模型写的代码，要自己运行、读懂、能修改；遇到报错，把错误信息发给它继续追问。
-            </div>
-          </div>
+    <!-- ============ 15 围棋 AI ============ -->
+    <section class="slide" data-title="围棋 AI">
+      <div class="head"><span class="bar"></span><h2>围棋 AI</h2></div>
+      <div class="ai2">
+        <div class="aicard step">
+          <div class="ay">2016</div>
+          <div class="an">AlphaGo 战胜李世石</div>
+          <div class="ad"><b>深度学习</b>：用深度神经网络分析盘面，综合判断局势，做出更优的落子选择。</div>
+        </div>
+        <div class="aicard step">
+          <div class="ay">2017</div>
+          <div class="an">AlphaGo Zero：<b>不学人类棋谱</b></div>
+          <div class="ad"><b>摒弃人类知识</b>，只靠围棋规则，通过<b>自我对弈</b>从零开始学习，超越 AlphaGo。</div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 18 加特性 ============ -->
-    <section class="slide" data-title="你的井字棋，还能怎么玩？">
-      <div class="head"><div class="bar"></div><h2>你的井字棋，还能怎么玩？</h2><span class="tag">活动 3 · 迭代升级</span></div>
-      <div class="pad">
-        <p class="brief" style="margin-bottom:16px">在基础版上挑 2~3 个新特性，继续向大模型提要求，然后小组展示。</p>
-        <div class="feat">
-          <div class="fcard step on"><div class="fi">◆</div><div class="ft">三档 AI 难度</div><div class="fd">添加简单、中等、困难三种对手，对应不同的搜索层数。</div></div>
-          <div class="fcard step"><div class="fi">▦</div><div class="ft">更大的棋盘</div><div class="fd">从 3×3 扩展到 4×4、5×5，胜利需要连几子也由你定。</div></div>
-          <div class="fcard step"><div class="fi">▣</div><div class="ft">3D 井字棋</div><div class="fd">把平面棋盘搬到 3×3×3 的三维空间，连成一条线才算赢。</div></div>
-          <div class="fcard step"><div class="fi">↓</div><div class="ft">重力井字棋</div><div class="fd">棋子落进最底部的空格，像四子棋一样“会下落”。</div></div>
-          <div class="fcard step"><div class="fi">✚</div><div class="ft">道具模式</div><div class="fd">加入封锁格子、交换回合等特殊规则，让对局更有变数。</div></div>
-          <div class="fcard step"><div class="fi">✦</div><div class="ft">视觉效果升级</div><div class="fd">3D 渲染、不同皮肤、落子动画和音效，让作品更好看。</div></div>
-        </div>
-        <div class="hint-strip step" style="margin-top:16px;font-size:18px">小组展示：现场演示玩法 + 说说你改了什么、为什么这样改。</div>
-      </div>
-    </section>
-
-    <!-- ============ 19 五子棋 ============ -->
-    <section class="slide" data-title="把同样思路用到五子棋，难在哪里？">
-      <div class="head"><div class="bar"></div><h2>把同样思路用到五子棋，难在哪里？</h2><span class="tag">迁移 · 五子棋</span></div>
-      <div class="pad center-v">
-        <div class="cmp-wrap">
-          <div>
-            <table class="cmp">
-              <thead><tr><th></th><th>井字棋</th><th>五子棋</th></tr></thead>
-              <tbody>
-                <tr><td>棋盘大小</td><td>3 × 3 = 9 格</td><td class="hi">15 × 15 = 225 点</td></tr>
-                <tr><td>胜利条件</td><td>3 子连线</td><td class="hi">5 子连线</td></tr>
-                <tr><td>中间局面</td><td>输、赢、平局一眼看出</td><td class="hi">只有“优势”和“劣势”</td></tr>
-                <tr><td>关键难题</td><td>博弈树穷举</td><td class="hi">需要评估函数给局面打分</td></tr>
-              </tbody>
-            </table>
-            <div class="hint-strip step on" style="margin-top:18px;font-size:19px">
-              棋盘变大 → 博弈树的<b>深度</b>和<b>广度</b>都会爆炸式增长；<br>还没下完时，计算机需要一个“分数”来判断谁占优。
-            </div>
+    <!-- ============ 16 AI 赢了，人类为何还要下棋？ ============ -->
+    <section class="slide" data-title="AI 赢了，人类为何还要下棋？">
+      <div class="head"><span class="bar"></span><h2>AI 赢了，人类为何还要下棋？</h2></div>
+      <div class="why">
+        <div class="why-top step">
+          <div class="why-analogy">
+            <div class="wa-t">类比：跑步和汽车</div>
+            <div class="wa-q">汽车比人跑得快，但人类依然<b>奔跑</b>。</div>
+            <div class="wa-s">意义不在于超越机器，而在于挑战自我、公平竞技、健康与乐趣。</div>
           </div>
-          <div class="no-advance" style="display:flex;justify-content:center">
-            <canvas id="gomokuArt" width="700" height="700"></canvas>
+          <div class="why-pics">
+            <figure><img src="./assets/runner.jpg" alt="奔跑"><figcaption>跑步</figcaption></figure>
+            <figure><img src="./assets/car.jpg" alt="汽车"><figcaption>汽车</figcaption></figure>
+          </div>
+        </div>
+        <div class="why-cards">
+          <div class="why-card step">
+            <h3>智力体操与思维训练</h3>
+            <p>锻炼逻辑思维、计算能力、全局观和抗挫折能力。</p>
+          </div>
+          <div class="why-card step">
+            <h3>社交与交流</h3>
+            <p>和朋友面对面下棋，情感交流与语言互动，是人机对战无法替代的。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 20 评估函数 ============ -->
-    <section class="slide" data-title="中间局面没有胜负，怎么给“优势”打分？">
-      <div class="head"><div class="bar"></div><h2>中间局面没有胜负，怎么给“优势”打分？</h2><span class="tag">迁移 · 评估函数</span></div>
-      <div class="eval-body">
-        <div>
-          <div class="def-box" style="padding:18px 20px">
-            <div class="dt">评估函数 EVALUATION</div>
-            <div class="formula-big"><span class="own">己方价值</span><span class="minus">−</span><span class="opp">对方价值</span></div>
-            <div class="ds" style="font-size:17px;color:var(--muted);line-height:1.7">给己方的棋型打分，再减去对方棋型的分数。分数越高，说明对己方越有利。</div>
+    <!-- ============ 17 给我们的启示 ============ -->
+    <section class="slide" data-title="给我们的启示">
+      <div class="head"><span class="bar"></span><h2>给我们的启示</h2></div>
+      <div class="insight-wrap">
+        <div class="iq">AI 的胜利，不是智慧的终结，<br>而是<em>解放了我们的大脑</em>，去追求更高级的智慧。</div>
+        <div class="irow step">学会<b>与 AI 协作</b>，用它去解决更宏大的问题，比如气候变化、疾病。</div>
+        <div class="ifoot step">科技的最高目标是赋能人类，而非取代人类。</div>
+      </div>
+    </section>
+
+    <!-- ============ 18 拓展任务：五子棋 ============ -->
+    <section class="slide" data-title="拓展任务：实现带有 AI 的五子棋">
+      <div class="head"><span class="bar"></span><h2>拓展任务：实现带有 AI 的五子棋</h2></div>
+      <div class="g5">
+        <div class="g5-left">
+          <div class="lead">利用大模型，实现一个带有 AI 的五子棋。</div>
+          <div class="prompt-card no-advance step">
+            <div class="pc-head"><span class="pc-t">提示词模板</span><button class="mini-act" data-copy>复制</button></div>
+            <div class="pc-b">请使用 html 语言编写一个带有 AI 的五子棋程序，算法可以使用 minimax</div>
           </div>
-          <div class="rule-list" style="margin-top:14px;gap:9px">
-            <div class="rulecard step on" style="padding:10px 14px"><div class="rn" style="width:29px;height:29px;font-size:14px">1</div><div class="rt" style="font-size:15.5px">先找到棋盘上所有的<b style="font-size:16px">棋型</b>：活四、活三、冲二……</div></div>
-            <div class="rulecard step" style="padding:10px 14px"><div class="rn" style="width:29px;height:29px;font-size:14px">2</div><div class="rt" style="font-size:15.5px">按“越容易赢，分越高”给每种棋型定权重。</div></div>
-            <div class="rulecard step" style="padding:10px 14px"><div class="rn" style="width:29px;height:29px;font-size:14px">3</div><div class="rt" style="font-size:15.5px">双方分别累加，再相减得到当前局面的总分。</div></div>
+          <div class="steps4 step">
+            <div class="st4"><i>1</i>新建文本文档并打开</div>
+            <div class="st4"><i>2</i>复制代码</div>
+            <div class="st4"><i>3</i>把文件后缀改为 .html</div>
+            <div class="st4"><i>4</i>双击运行</div>
           </div>
-          <p class="small step" style="margin-top:10px;font-size:14px">右表为参考分值，实际权重可以自己调整。</p>
         </div>
-        <div class="no-advance">
-          <div class="pat-table">
-            <div class="pat"><div class="pn">连五</div><div class="stones"><span class="st b"></span><span class="st b"></span><span class="st b"></span><span class="st b"></span><span class="st b"></span></div><div class="pv">100000</div></div>
-            <div class="pat"><div class="pn">活四</div><div class="stones"><span class="st e"></span><span class="st b"></span><span class="st b"></span><span class="st b"></span><span class="st b"></span><span class="st e"></span></div><div class="pv">10000</div></div>
-            <div class="pat"><div class="pn">冲四</div><div class="stones"><span class="st w"></span><span class="st b"></span><span class="st b"></span><span class="st b"></span><span class="st b"></span><span class="st e"></span></div><div class="pv">1000</div></div>
-            <div class="pat"><div class="pn">活三</div><div class="stones"><span class="st e"></span><span class="st b"></span><span class="st b"></span><span class="st b"></span><span class="st e"></span><span class="st e"></span></div><div class="pv">1000</div></div>
-            <div class="pat"><div class="pn">冲三</div><div class="stones"><span class="st w"></span><span class="st b"></span><span class="st b"></span><span class="st b"></span><span class="st e"></span><span class="st e"></span></div><div class="pv">100</div></div>
-            <div class="pat"><div class="pn">活二</div><div class="stones"><span class="st e"></span><span class="st b"></span><span class="st b"></span><span class="st e"></span><span class="st e"></span><span class="st e"></span></div><div class="pv">100</div></div>
-            <div class="pat"><div class="pn">冲二</div><div class="stones"><span class="st w"></span><span class="st b"></span><span class="st b"></span><span class="st e"></span><span class="st e"></span><span class="st e"></span></div><div class="pv">10</div></div>
+        <div class="g5-right"><img src="./assets/gomoku.jpg" alt="五子棋界面"></div>
+      </div>
+    </section>
+
+    <!-- ============ 19 拓展任务：推广到五子棋 ============ -->
+    <section class="slide" data-title="拓展任务：推广到五子棋">
+      <div class="head"><span class="bar"></span><h2>拓展任务：推广到五子棋</h2></div>
+      <div class="g5e">
+        <div class="g5e-left">
+          <div class="diff step">
+            <div class="dcol"><div class="dh">胜利条件</div><div class="dv">3 连 → <b>5 连</b></div></div>
+            <div class="dcol"><div class="dh">棋盘大小</div><div class="dv">3 × 3 → <b>15 × 15</b></div></div>
           </div>
-          <div class="small" style="margin-top:10px;font-size:14px">● 己方棋子　● 对方（阻挡）　○ 空位</div>
+          <div class="gline step">棋盘变大 → 博弈树<b>更深、更广</b>。</div>
+          <div class="gline step">中间盘看不出输赢平，只有“优势”“劣势”，<br>需要<b>评估函数</b>给每个局面打分。</div>
+          <div class="step">
+            <div class="gline" style="margin-bottom:4px">怎么设计评估函数？</div>
+            <div class="formula"><span class="own">己方价值</span><span class="minus">−</span><span class="opp">对方价值</span></div>
+          </div>
+        </div>
+        <div class="pat-card">
+          <div class="pch">棋型与价值 <span>越靠上越容易赢 → 分越高</span></div>
+          <div class="pat"><span class="pn">活四</span><span class="stones"><i class="st e"></i><i class="st b"></i><i class="st b"></i><i class="st b"></i><i class="st b"></i><i class="st e"></i></span><span class="pv"></span></div>
+          <div class="pat"><span class="pn">冲四</span><span class="stones"><i class="st w"></i><i class="st b"></i><i class="st b"></i><i class="st b"></i><i class="st b"></i><i class="st e"></i></span><span class="pv"></span></div>
+          <div class="pat"><span class="pn">活三</span><span class="stones"><i class="st e"></i><i class="st b"></i><i class="st b"></i><i class="st b"></i><i class="st e"></i></span><span class="pv"></span></div>
+          <div class="pat"><span class="pn">冲三</span><span class="stones"><i class="st w"></i><i class="st b"></i><i class="st b"></i><i class="st b"></i><i class="st e"></i></span><span class="pv"></span></div>
+          <div class="pat"><span class="pn">活二</span><span class="stones"><i class="st e"></i><i class="st b"></i><i class="st b"></i><i class="st e"></i></span><span class="pv">+10</span></div>
+          <div class="pat"><span class="pn">冲二</span><span class="stones"><i class="st w"></i><i class="st b"></i><i class="st b"></i><i class="st e"></i></span><span class="pv">+1</span></div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 21 课后任务 ============ -->
-    <section class="slide" data-title="课后挑战：做一个五子棋 AI">
-      <div class="head"><div class="bar"></div><h2>课后挑战：做一个五子棋 AI</h2><span class="tag">拓展 · 课后任务</span></div>
-      <div class="pad center-v">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px">
-          <div>
-            <p class="brief">用大模型生成一个会下五子棋的网页程序，保存后双击就能玩。</p>
-            <div class="rule-list" style="margin-top:14px;gap:10px">
-              <div class="rulecard step on" style="padding:11px 15px"><div class="rn" style="width:30px;height:30px;font-size:15px">1</div><div class="rt" style="font-size:16.5px">新建一个文本文档并打开。</div></div>
-              <div class="rulecard step" style="padding:11px 15px"><div class="rn" style="width:30px;height:30px;font-size:15px">2</div><div class="rt" style="font-size:16.5px">把大模型生成的代码复制进去。</div></div>
-              <div class="rulecard step" style="padding:11px 15px"><div class="rn" style="width:30px;height:30px;font-size:15px">3</div><div class="rt" style="font-size:16.5px">把文件后缀改成 <b style="color:var(--cyan)">.html</b>。</div></div>
-              <div class="rulecard step" style="padding:11px 15px"><div class="rn" style="width:30px;height:30px;font-size:15px">4</div><div class="rt" style="font-size:16.5px">双击运行，和你的五子棋 AI 下一局。</div></div>
-            </div>
-          </div>
-          <div class="no-advance">
-            <div class="prompt-card step on" style="margin-top:0">
-              <div class="pc-head"><span class="pc-t">五子棋提示词模板</span><button class="mini-act" data-copy>复制</button></div>
-              <div class="pc-b">请使用 HTML 语言编写一个带有 AI 的五子棋程序，算法使用 Minimax，并用评估函数给中间局面打分。</div>
-            </div>
-            <div class="prompt-card step">
-              <div class="pc-head"><span class="pc-t">进阶挑战</span></div>
-              <div class="pc-b" style="font-size:15.5px">调整评估函数的权重，AI 的棋力会怎么变？<br>试着给活四、活三、冲二换几组不同的分值，记录 AI 的表现。</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 22 结束 ============ -->
-    <section class="slide end noanim" data-title="结束 · 算得远，才能下得准">
+    <!-- ============ 20 结束 ============ -->
+    <section class="slide end noanim" data-title="结束">
       <div class="end-inner">
-        <div class="end-big">算得远，<span>才能下得准</span></div>
-        <div class="end-cn">把未来摆成树 · 把局面算成分 · 把选择交给最优</div>
+        <div class="end-big">算得远，才能<span>下得准</span></div>
+        <div class="end-cn">人工智能如何下棋？</div>
       </div>
-      <div class="end-foot">科技的最高目标是赋能人类，而非取代人类 · 重庆市第八中学校</div>
     </section>
 
+    <!-- 页眉控件 / 页码 / 导航 -->
+    <div class="ctrls">
+      <button class="ctrl" id="btnMenu" title="目录 (O)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="ctrl" id="btnFull" title="全屏 (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
     <div class="pager" id="pager"></div>
     <div class="progress"><i id="bar"></i></div>
-    <div class="ctrls">
-      <button class="ctrl" id="btnMenu" title="目录 (O)" aria-label="目录">
-        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <button class="ctrl" id="btnFull" title="全屏 (F)" aria-label="全屏">
-        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    </div>
     <div class="pnav">
-      <button id="btnPrev" title="上一页 (←)" aria-label="上一页">
-        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button id="btnNext" title="下一页 (→)" aria-label="下一页">
-        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="btnPrev" title="上一步 (←)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="btnNext" title="下一步 (→)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
 
     <div class="overlay" id="overlay">
-      <div class="ov-head">
-        <h2>目录 <small>CONTENTS</small></h2>
-        <span>人工智能如何下棋？ · 科技课</span>
-      </div>
+      <div class="ov-head"><h2>目录</h2><span>点击跳转 · Esc 关闭</span></div>
       <div class="toc" id="toc"></div>
-      <div class="ov-foot">← → 翻页 / 逐步显示　·　<b>O</b> 目录　·　<b>F</b> 全屏　·　<b>B</b> 黑屏　·　<b>Esc</b> 退出　·　<b>#3</b> 直接定位</div>
+      <div class="ov-foot">键盘：<b>← →</b> 翻页 · <b>O</b> 目录 · <b>F</b> 全屏 · <b>B</b> 黑屏</div>
     </div>
-
-    <div class="blackout" id="blackout"><span>B / ESC 返回</span></div>
+    <div class="blackout" id="blackout"><span>黑屏模式 · 按 B 或点击恢复</span></div>
 
     <div class="modal" id="videoModal">
       <div class="m-head"><span>大模型编程指南 · 1 分 27 秒</span><button class="close" id="videoClose">关闭 (Esc)</button></div>
-      <video id="guideVideo" controls preload="metadata" src="./assets/guide.mp4"></video>
+      <video id="guideVideo" controls preload="metadata" playsinline src="./assets/guide.mp4"></video>
     </div>
 
-    <script>
+  </div>
+</div>
+
+<script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -1041,10 +978,6 @@ function winLineOf(arr){
   }
   return null;
 }
-function diffMove(parent,child){
-  for(let i=0;i<9;i++) if(!parent[i]&&child[i]) return i;
-  return -1;
-}
 function fillBoard(el, arr, newIdx, win){
   el.innerHTML='';
   for(let i=0;i<9;i++){
@@ -1057,13 +990,640 @@ function fillBoard(el, arr, newIdx, win){
     el.appendChild(c);
   }
 }
-/* 静态棋盘 */
+function makeMini(arr,size,cls){
+  const b=document.createElement('div');
+  b.className='board mb '+(cls||'');
+  b.style.width=size+'px'; b.style.height=size+'px'; b.style.fontSize=Math.round(size*0.31)+'px';
+  fillBoard(b,arr||Array(9).fill(''),-1,null);
+  return b;
+}
+function svgEl(tag,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in attrs) el.setAttribute(k,attrs[k]);
+  return el;
+}
+function edgePath(from,to){
+  const p=POS[from], c=POS[to];
+  const y1=p[1]+91, y2=c[1]-2, my=(y1+y2)/2;
+  return 'M'+p[0]+','+y1+' C'+p[0]+','+my+' '+c[0]+','+my+' '+c[0]+','+y2;
+}
+
+/* 静态棋盘（带 data-board 的页面） */
 $$('[data-board]').forEach(el=>{
   const id=el.dataset.board, arr=BOARDS[id];
   if(!arr) return;
   const ni=el.dataset.new!==undefined?+el.dataset.new:-1;
   const wn=el.dataset.win?winLineOf(arr):null;
   fillBoard(el,arr,ni,wn);
+});
+
+/* ================= 03 活动1：井字棋 ================= */
+const gBoardEl=$('#gameBoard'), gStatus=$('#gameStatus'), gLevel=$('#gLevel'), gChances=$('#gChances');
+const gNodes=$('#gNodes'), gTime=$('#gTime'), gChips=$('#gChips'), gLog=$('#gLog');
+const gStartBtn=$('#gStart'), gResetBtn=$('#gReset');
+const G={board:Array(9).fill(''),turn:'X',active:false,thinking:false,phase:'idle',level:0,chances:3,round:0};
+let nodeCount=0;
+let gTimerId=null;
+
+for(let i=0;i<=5;i++){
+  const c=document.createElement('button');
+  c.className='chip'; c.textContent=i;
+  c.addEventListener('click',()=>{
+    if(gTimerId){ clearTimeout(gTimerId); gTimerId=null; }
+    G.level=i; G.chances=3; G.round=0; G.phase='playing';
+    gLog.innerHTML='<div class="lg-head">AI 搜索记录</div>';
+    updateGameInfo(true); newRound();
+  });
+  gChips.appendChild(c);
+}
+function drawGameBoard(win){
+  fillBoard(gBoardEl,G.board,-1,win||null);
+  gBoardEl.classList.toggle('play', G.active && G.turn==='X' && !G.thinking);
+}
+function renderChips(){
+  Array.from(gChips.children).forEach((c,i)=>c.classList.toggle('cur',i===G.level));
+}
+function updateGameInfo(clear){
+  gLevel.textContent=G.level+' 段';
+  gChances.textContent=G.chances>0?Array(G.chances).fill('♥').join(' '):'—';
+  gChances.style.color=G.chances>0?'var(--gold)':'var(--muted)';
+  renderChips();
+  if(clear){ gNodes.textContent='—'; gTime.textContent='—'; }
+}
+function newRound(){
+  if(gTimerId){ clearTimeout(gTimerId); gTimerId=null; }
+  G.board=Array(9).fill(''); G.turn='X'; G.active=true; G.thinking=false; G.round++;
+  gStatus.textContent='轮到 X 落子';
+  gStartBtn.textContent='重开本局';
+  updateGameInfo(true);
+  drawGameBoard();
+}
+function resetGame(){
+  if(gTimerId){ clearTimeout(gTimerId); gTimerId=null; }
+  G.board=Array(9).fill(''); G.turn='X'; G.active=false; G.thinking=false;
+  G.phase='idle'; G.level=0; G.chances=3; G.round=0;
+  gLog.innerHTML='<div class="lg-head">AI 搜索记录</div>';
+  gStatus.textContent='点击「开始挑战」开始游戏';
+  gStartBtn.textContent='开始挑战';
+  updateGameInfo(true);
+  drawGameBoard();
+}
+function finishRound(kind,win){
+  G.active=false; G.thinking=false; G.turn='X';
+  drawGameBoard(win||null);
+  if(kind==='win'){
+    G.level=Math.min(5,G.level+1); G.chances=3;
+    gStatus.innerHTML='你赢了！晋级 <b style="color:var(--gold)">'+G.level+' 段</b>';
+    gStartBtn.textContent='下一段挑战';
+    G.phase='win';
+  }else{
+    G.chances--;
+    const head=kind==='draw'?'平局':'AI 赢了';
+    if(G.chances<=0){
+      gStatus.innerHTML='挑战结束：你的段位是 <b style="color:var(--gold)">'+G.level+' 段</b>';
+      gStartBtn.textContent='重新开始';
+      G.phase='over';
+    }else{
+      gStatus.textContent=head+'，还剩 '+G.chances+' 次机会';
+      gStartBtn.textContent='再来一局';
+      G.phase='lost';
+    }
+  }
+  updateGameInfo(false);
+}
+function aiRandom(arr){ const e=[]; arr.forEach((v,i)=>{ if(!v) e.push(i); }); return e[Math.floor(Math.random()*e.length)]; }
+function aiWinAt(arr,who){
+  for(const L of WIN_LINES){
+    let c=0,idx=-1;
+    for(const i of L){ if(arr[i]===who) c++; else if(!arr[i]) idx=i; }
+    if(c===2&&idx>=0) return idx;
+  }
+  return -1;
+}
+function aiPick(arr,depth){
+  nodeCount=0;
+  const e=[]; arr.forEach((v,i)=>{ if(!v) e.push(i); });
+  const w=aiWinAt(arr,'O'); if(w>=0) return w;
+  let best=-Infinity, pick=e[0];
+  for(const i of e){
+    const t=arr.slice(); t[i]='O';
+    const sc=aiScore(t,'X',1,depth);
+    if(sc>best){ best=sc; pick=i; }
+  }
+  return pick;
+}
+function aiScore(arr,turn,depthLeft,maxDepth){
+  nodeCount++;
+  const w=winLineOf(arr);
+  if(w) return w.who==='O'?100-depthLeft*2:depthLeft*2-100;
+  if(arr.every(Boolean)) return 0;
+  if(depthLeft>=maxDepth) return 0;
+  const maxing=(turn==='O');
+  let best=maxing?-Infinity:Infinity;
+  for(let i=0;i<9;i++){
+    if(arr[i]) continue;
+    arr[i]=turn;
+    const sc=aiScore(arr,turn==='O'?'X':'O',depthLeft+1,maxDepth);
+    arr[i]='';
+    if(maxing) best=Math.max(best,sc); else best=Math.min(best,sc);
+  }
+  return best;
+}
+function addLog(level,nodes,ms,isRandom){
+  const d=document.createElement('div');
+  d.textContent=(isRandom?'· ':'#'+G.round+' · ')+level+' 段 · 搜索 '+(isRandom?'0':nodes.toLocaleString())+' 个局面 · '+(isRandom?'0.00':ms.toFixed(2))+' ms';
+  gLog.appendChild(d); gLog.scrollTop=gLog.scrollHeight;
+}
+gStartBtn.addEventListener('click',()=>{
+  if(G.phase==='idle'||G.phase==='over'){
+    G.level=0; G.chances=3; G.round=0;
+    gLog.innerHTML='<div class="lg-head">AI 搜索记录</div>';
+    updateGameInfo(true);
+  }
+  G.phase='playing';
+  newRound();
+});
+gResetBtn.addEventListener('click',()=>resetGame());
+gBoardEl.addEventListener('click',e=>{
+  const cell=e.target.closest('.cell');
+  if(!cell) return;
+  e.stopPropagation();
+  if(!G.active||G.thinking||G.turn!=='X') return;
+  const i=+cell.dataset.i;
+  if(G.board[i]) return;
+  G.board[i]='X';
+  const w=winLineOf(G.board);
+  if(w){ drawGameBoard(w); finishRound('win',w); return; }
+  drawGameBoard();
+  if(G.board.every(Boolean)){ finishRound('draw'); return; }
+  G.turn='O'; G.thinking=true; G.active=true;
+  gStatus.textContent='AI 思考中…'; drawGameBoard();
+  gTimerId=setTimeout(()=>{
+    gTimerId=null;
+    const t0=performance.now();
+    const isRand=(G.level===0);
+    let pick;
+    if(isRand){ nodeCount=0; pick=aiRandom(G.board); }
+    else{ pick=aiPick(G.board.slice(),G.level); }
+    const ms=performance.now()-t0;
+    G.board[pick]='O'; G.thinking=false;
+    gNodes.textContent=isRand?'0':nodeCount.toLocaleString();
+    gTime.textContent=isRand?'0.00 ms':(ms<1?ms.toFixed(2):Math.round(ms))+' ms';
+    addLog(G.level,nodeCount,ms,isRand);
+    const w2=winLineOf(G.board);
+    drawGameBoard(w2||null);
+    if(w2){ finishRound('lose',w2); return; }
+    if(G.board.every(Boolean)){ finishRound('draw'); return; }
+    G.turn='X'; G.active=true;
+    gStatus.textContent='轮到 X 落子'; drawGameBoard();
+  },80);
+});
+resetGame();
+
+/* ================= 04 思考题选项（仅记录学生选择） ================= */
+$$('.opts').forEach(box=>{
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('.opt'); if(!b) return;
+    Array.from(box.children).forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');
+  });
+});
+
+/* ================= 05 博弈树生长 ================= */
+(function buildGrowTree(){
+  const wrap=$('#growTree'); if(!wrap) return;
+  const NS='http://www.w3.org/2000/svg';
+  function addSvg(parent, lines){
+    const s=document.createElementNS(NS,'svg'); s.setAttribute('viewBox','0 0 1152 540');
+    lines.forEach(l=>{ const p=document.createElementNS(NS,'path'); p.setAttribute('d',l.d); s.appendChild(p); });
+    parent.appendChild(s);
+  }
+  function addBoard(parent, arr, size, cx, top){
+    const d=document.createElement('div'); d.className='gb';
+    d.style.left=(cx-size/2)+'px'; d.style.top=top+'px';
+    d.appendChild(makeMini(arr,size));
+    parent.appendChild(d);
+  }
+  // 第 0 层：空棋盘
+  addBoard($('#gr0'), Array(9).fill(''), 84, 576, 16);
+  // 第 1 层：X 的 3 种走法
+  const row1=[
+    {cx:180, arr:["X","","","","","","","",""]},
+    {cx:576, arr:["","","","","X","","","",""]},
+    {cx:972, arr:["","","","","","","","","X"]}
+  ];
+  addSvg($('#gr1'), [
+    {d:'M576,100 L180,186'}, {d:'M576,100 L576,186'}, {d:'M576,100 L972,186'}
+  ]);
+  row1.forEach(r=>addBoard($('#gr1'), r.arr, 70, r.cx, 186));
+  // 第 2 层：O 的应对
+  const oReplies=[
+    [
+      ["","O","O","","O","","","",""],
+      ["","O","","O","","","","",""],
+      ["","O","","","","","","O",""]
+    ],
+    [
+      ["O","","O","","X","","","",""],
+      ["O","","","","X","O","","",""],
+      ["","","O","","X","","O","",""]
+    ],
+    [
+      ["","","O","","","","","","X"],
+      ["","O","","","","","","","X"],
+      ["","O","","","O","","","","X"]
+    ]
+  ];
+  const lines2=[];
+  const boards2=[];
+  row1.forEach((r,ri)=>{
+    const pIdx=r.arr.indexOf('X');
+    [-78,0,78].forEach((dx,ci)=>{
+      const arr=oReplies[ri][ci].slice();
+      arr[pIdx]='X';
+      boards2.push({cx:r.cx+dx, arr});
+      lines2.push({d:'M'+r.cx+',256 L'+(r.cx+dx)+',356'});
+    });
+  });
+  addSvg($('#gr2'), lines2);
+  boards2.forEach(b=>addBoard($('#gr2'), b.arr, 56, b.cx, 356));
+  const cap=document.createElement('div');
+  cap.className='gcap'; cap.textContent='……（直到分出胜负）';
+  $('#gr2').appendChild(cap);
+})();
+
+/* ================= 06 整个博弈树 ================= */
+(function buildBigTree(){
+  const box=$('#bigTree'); if(!box) return;
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox','0 0 600 480'); box.appendChild(svg);
+  const X0=["X","","","","","","","",""], X4=["","","","","X","","","",""], X8=["","","","","","","","","X"];
+  const lvl1=[{cx:100,arr:X0},{cx:300,arr:X4},{cx:500,arr:X8}];
+  const lvl2=[];
+  const replies=[
+    [["","O","","O","","","","",""],["","O","","","","","","",""],["","","","","","","","O",""]],
+    [["O","","","","X","","","",""],["O","","","","X","O","","",""],["","","O","","X","","O","",""]],
+    [["","","O","","","","","","X"],["","O","","","","","","","X"],["","O","","","O","","","","X"]]
+  ];
+  lvl1.forEach((r,ri)=>{
+    [-58,0,58].forEach((dx,ci)=>{
+      const arr=replies[ri][ci].slice();
+      arr[r.arr.indexOf('X')]='X';
+      lvl2.push({cx:r.cx+dx, arr});
+    });
+  });
+  const lines=[];
+  lvl1.forEach(r=>lines.push('M300,130 L'+r.cx+',200'));
+  lvl2.forEach((c,idx)=>{
+    const par=lvl1[Math.floor(idx/3)];
+    lines.push('M'+par.cx+',256 L'+c.cx+',324');
+  });
+  lines.forEach(d=>svg.appendChild(svgEl('path',{d:d})));
+  function add(arr,size,cx,top){
+    const d=document.createElement('div'); d.className='gb';
+    d.style.left=(cx-size/2)+'px'; d.style.top=top+'px';
+    d.appendChild(makeMini(arr,size)); box.appendChild(d);
+  }
+  add(Array(9).fill(''),60,300,70);
+  lvl1.forEach(r=>add(r.arr,56,r.cx,200));
+  lvl2.forEach(c=>add(c.arr,44,c.cx,324));
+})();
+
+/* ================= 07 活动2：拖拽构建博弈树 ================= */
+const BT={placed:{}, selected:null, drag:null, dragging:null, ghost:null, moved:false};
+const B_SLOTS={A:[290,8],B:[50,122],C:[290,122],D:[530,122],E:[218,240],F:[362,240],G:[470,240],H:[576,240],I:[218,358],J:[362,358],K:[470,358]};
+const B_EDGES=[['A','B'],['A','C'],['A','D'],['C','E'],['C','F'],['D','G'],['D','H'],['E','I'],['F','J'],['G','K']];
+const PAL_ORDER=['B','D','C','H','I','E','G','J','F','K'];
+(function initBuilder(){
+  const bTree=$('#bTree'), pal=$('#bPalette');
+  if(!bTree||!pal) return;
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg'); svg.setAttribute('class','bedges'); svg.setAttribute('viewBox','0 0 640 470');
+  B_EDGES.forEach(([p,c])=>{
+    const a=B_SLOTS[p], b=B_SLOTS[c];
+    svg.appendChild(svgEl('path',{d:'M'+(a[0]+30)+','+(a[1]+60)+' L'+(b[0]+30)+','+b[1]}));
+  });
+  bTree.appendChild(svg);
+  ['A','B','C','D','E','F','G','H','I','J','K'].forEach(id=>{
+    const s=document.createElement('div');
+    s.className='tslot'; s.dataset.slot=id;
+    s.style.left=B_SLOTS[id][0]+'px'; s.style.top=B_SLOTS[id][1]+'px';
+    s.innerHTML='<span class="sl">'+id+'</span>';
+    bTree.appendChild(s);
+  });
+  const a=document.querySelector('#bTree .tslot[data-slot="A"]');
+  a.classList.add('filled'); a.appendChild(makeMini(BOARDS.A,60));
+  BT.placed['A']='A';
+  PAL_ORDER.forEach(id=>{
+    const c=document.createElement('div');
+    c.className='pcard'; c.dataset.id=id;
+    c.appendChild(makeMini(BOARDS[id],56));
+    const l=document.createElement('span'); l.className='pl'; l.textContent=id; c.appendChild(l);
+    pal.appendChild(c);
+  });
+  updateBuilder();
+})();
+function builderHint(msg,color){
+  const h=$('#buildHint'); if(!h) return;
+  if(msg){ h.textContent=msg; h.style.color=color||'var(--gold)'; h.dataset.custom='1'; }
+  else{ h.dataset.custom=''; }
+}
+function updateBuilder(){
+  const n=Object.keys(BT.placed).length;
+  const p=$('#buildProg'); if(p) p.textContent=n+' / 11';
+  const h=$('#buildHint'); if(!h) return;
+  if(n>=11){
+    h.textContent='构建完成：11 个棋盘，10 条分支。可点「检查」。';
+    h.style.color='var(--green)'; h.dataset.custom='1';
+  }else if(h.dataset.custom!=='1'){
+    h.textContent='从左边棋盘库拖一个棋盘到虚线格子里。';
+    h.style.color='var(--gold)';
+  }
+}
+function flashSlot(id){
+  const s=document.querySelector('#bTree .tslot[data-slot="'+id+'"]');
+  if(!s) return;
+  s.classList.add('shake'); setTimeout(()=>s.classList.remove('shake'),360);
+}
+function placeBoard(id, slotId){
+  if(!id||!slotId||BT.placed[slotId]) return false;
+  if(slotId!==id||id==='A'){
+    builderHint('这个位置放的不是它，再想一想。'); flashSlot(slotId); return false;
+  }
+  BT.placed[slotId]=id;
+  const s=document.querySelector('#bTree .tslot[data-slot="'+slotId+'"]');
+  s.classList.add('filled');
+  s.innerHTML='<span class="sl">'+slotId+'</span>';
+  s.appendChild(makeMini(BOARDS[id],60));
+  const p=document.querySelector('#bPalette .pcard[data-id="'+id+'"]');
+  if(p) p.classList.add('used');
+  builderHint('');
+  updateBuilder();
+  return true;
+}
+function removeBoard(slotId){
+  if(slotId==='A'||!BT.placed[slotId]) return;
+  const id=BT.placed[slotId];
+  delete BT.placed[slotId];
+  const s=document.querySelector('#bTree .tslot[data-slot="'+slotId+'"]');
+  s.classList.remove('filled'); s.innerHTML='<span class="sl">'+slotId+'</span>';
+  const p=document.querySelector('#bPalette .pcard[data-id="'+id+'"]');
+  if(p) p.classList.remove('used');
+  builderHint(''); updateBuilder();
+}
+function slotFromPoint(x,y){
+  const el=document.elementFromPoint(x,y);
+  const s=el&&el.closest?el.closest('.tslot'):null;
+  return s&&s.closest('#bTree')?s:null;
+}
+(function builderEvents(){
+  const pal=$('#bPalette'), bTree=$('#bTree');
+  if(!pal||!bTree) return;
+  pal.addEventListener('pointerdown',e=>{
+    const card=e.target.closest('.pcard'); if(!card||!e.isPrimary) return;
+    e.preventDefault(); e.stopPropagation();
+    BT.drag={id:card.dataset.id, x:e.clientX, y:e.clientY, card, pid:e.pointerId};
+    BT.moved=false;
+  });
+  bTree.addEventListener('pointerdown',e=>{
+    const slot=e.target.closest('.tslot'); if(!slot) return;
+    e.stopPropagation();
+  });
+  bTree.addEventListener('click',e=>{
+    const slot=e.target.closest('.tslot'); if(!slot) return;
+    e.stopPropagation();
+    const sid=slot.dataset.slot;
+    if(BT.placed[sid]){ removeBoard(sid); return; }
+    if(BT.selected){ const id=BT.selected; BT.selected=null; clearSel(); placeBoard(id,sid); }
+  });
+  function clearSel(){
+    $$('#bPalette .pcard.sel').forEach(c=>c.classList.remove('sel'));
+  }
+  document.addEventListener('pointermove',e=>{
+    if(!BT.drag) return;
+    const dx=e.clientX-BT.drag.x, dy=e.clientY-BT.drag.y;
+    if(!BT.moved && Math.hypot(dx,dy)>5){
+      BT.moved=true;
+      clearSel(); BT.selected=null;
+      const g=document.createElement('div'); g.className='drag-ghost';
+      g.appendChild(makeMini(BOARDS[BT.drag.id],60));
+      document.body.appendChild(g); BT.ghost=g;
+      $$('#bTree .tslot.drop').forEach(s=>s.classList.remove('drop'));
+    }
+    if(BT.moved&&BT.ghost){
+      BT.ghost.style.left=e.clientX+'px'; BT.ghost.style.top=e.clientY+'px';
+      const slot=slotFromPoint(e.clientX,e.clientY);
+      $$('#bTree .tslot.drop').forEach(s=>{ if(s!==slot) s.classList.remove('drop'); });
+      if(slot&&!BT.placed[slot.dataset.slot]) slot.classList.add('drop');
+    }
+  });
+  function endDrag(e){
+    if(!BT.drag) return;
+    const d=BT.drag; BT.drag=null;
+    if(BT.ghost){ BT.ghost.remove(); BT.ghost=null; }
+    $$('#bTree .tslot.drop').forEach(s=>s.classList.remove('drop'));
+    if(BT.moved){
+      const slot=slotFromPoint(e.clientX,e.clientY);
+      if(slot) placeBoard(d.id, slot.dataset.slot);
+    }else{
+      if(BT.selected===d.id){ BT.selected=null; }
+      else{ BT.selected=d.id; clearSel(); d.card.classList.add('sel'); }
+    }
+    BT.moved=false;
+  }
+  document.addEventListener('pointerup',endDrag);
+  document.addEventListener('pointercancel',()=>{
+    if(BT.ghost){ BT.ghost.remove(); BT.ghost=null; }
+    $$('#bTree .tslot.drop').forEach(s=>s.classList.remove('drop'));
+    BT.drag=null; BT.moved=false;
+  });
+  $('#buildReset').addEventListener('click',()=>{
+    Object.keys(BT.placed).forEach(id=>{ if(id!=='A') removeBoard(id); });
+    BT.selected=null; clearSel();
+    $$('#bPalette .pcard').forEach(c=>c.classList.remove('used'));
+    builderHint(''); updateBuilder();
+  });
+  $('#buildCheck').addEventListener('click',()=>{
+    const n=Object.keys(BT.placed).length;
+    if(n>=11){
+      builderHint('全部正确：这就是残局 A 的整棵博弈树。','var(--green)');
+    }else{
+      builderHint('还没放完：还差 '+(11-n)+' 个棋盘。');
+    }
+  });
+})();
+
+/* ================= 09 棋盘价值：Minimax 推演 ================= */
+const mmTreeEl=$('#mmTree'), mmNote=$('#mmNote'), mmProg=$('#mmProg');
+const mmNextBtn=$('#mmNext'), mmAutoBtn=$('#mmAuto'), mmResetBtn=$('#mmReset');
+const VAL={A:1,B:1,C:0,D:-1,E:0,F:1,G:0,H:-1,I:0,J:1,K:0};
+const MM_STEPS=[
+  {ids:[], note:'现在每个棋盘还没有分数。点“下一步”，从最底下的终局开始打分。'},
+  {ids:['B','H','I','J','K'], note:'终局直接打分：<b>X 胜 +1</b>、<b>平局 0</b>、<b>X 负 −1</b>。'},
+  {ids:['E','F','G'], note:'轮到 <b>X（MAX）</b>：取子节点里<i>最大</i>的。E = max(0) = 0，F = max(+1) = +1，G = max(0) = 0。'},
+  {ids:['C','D'], note:'轮到 <b>O（MIN）</b>：取子节点里<i>最小</i>的。C = min(0, +1) = 0，D = min(0, −1) = −1。'},
+  {ids:['A'], note:'根节点 <b>A = max(+1, 0, −1) = +1</b>：先手 X 选 <b>B（中心）</b>，直接获胜！'}
+];
+function valClass(v){ return v>0?'p1':v<0?'m1':'z'; }
+function valText(v){ return v>0?'+1':v<0?'−1':'0'; }
+function buildTreeInto(el, alwaysVals){
+  const refs={nodes:{},vals:{},edges:{}};
+  el.innerHTML='';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','links'); svg.setAttribute('viewBox','0 0 800 466'); svg.setAttribute('preserveAspectRatio','none');
+  el.appendChild(svg);
+  ORDER.forEach(id=>{
+    const par=TREE[id].parent;
+    if(par){
+      const p=svgEl('path',{d:edgePath(par,id)});
+      svg.appendChild(p); refs.edges[par+'-'+id]=p;
+    }
+  });
+  ORDER.forEach(id=>{
+    const n=document.createElement('div');
+    n.className='node show'; n.dataset.id=id;
+    n.style.left=POS[id][0]+'px'; n.style.top=POS[id][1]+'px';
+    n.innerHTML='<div class="lbl">'+id+'</div><div class="board"></div><div class="val '+valClass(VAL[id])+(alwaysVals?' show':'')+'">'+valText(VAL[id])+'</div>';
+    el.appendChild(n);
+    fillBoard(n.querySelector('.board'),BOARDS[id],-1,null);
+    refs.nodes[id]=n; refs.vals[id]=n.querySelector('.val');
+  });
+  const tags=[['先手 X','MAX',16,'max'],['后手 O','MIN',130,'min'],['先手 X','MAX',244,'max'],['终局','',358,'']];
+  tags.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='lvl-tag '+t[3]; d.style.top=t[2]+'px';
+    d.innerHTML='<b>'+t[0]+'</b>'+t[1];
+    el.appendChild(d);
+  });
+  return refs;
+}
+let mmStep=0, mmTimer=null, mmRefs=null;
+function renderMM(){
+  if(!mmRefs) return;
+  const revealed=new Set();
+  for(let s=1;s<=mmStep;s++) MM_STEPS[s].ids.forEach(id=>revealed.add(id));
+  ORDER.forEach(id=>mmRefs.vals[id].classList.toggle('show',revealed.has(id)));
+  mmNote.innerHTML=MM_STEPS[mmStep].note;
+  mmProg.textContent=mmStep+' / 4';
+  const best=mmStep>=4;
+  mmRefs.edges['A-B'].classList.toggle('best',best);
+  mmRefs.nodes['A'].classList.toggle('best',best);
+  mmRefs.nodes['B'].classList.toggle('best',best);
+  mmNextBtn.disabled=(mmStep>=4);
+}
+function mmNext(){ if(mmStep<4){ mmStep++; renderMM(); } if(mmStep>=4) stopAuto(); }
+function stopAuto(){ if(mmTimer){ clearInterval(mmTimer); mmTimer=null; } mmAutoBtn.textContent='自动演示'; }
+function mmReset(){ stopAuto(); mmStep=0; renderMM(); }
+(function initMM(){
+  if(!mmTreeEl) return;
+  mmRefs=buildTreeInto(mmTreeEl,false);
+  renderMM();
+  mmNextBtn.addEventListener('click',mmNext);
+  mmResetBtn.addEventListener('click',mmReset);
+  mmAutoBtn.addEventListener('click',()=>{
+    if(mmTimer){ stopAuto(); return; }
+    if(mmStep>=4) mmStep=0;
+    renderMM(); mmAutoBtn.textContent='暂停';
+    mmTimer=setInterval(()=>{ if(mmStep>=4){ stopAuto(); return; } mmNext(); },1700);
+  });
+})();
+
+/* ================= 10 学到的下棋策略（静态树） ================= */
+(function initStrategyTree(){
+  const el=$('#stTree'); if(!el) return;
+  const refs=buildTreeInto(el,true);
+  refs.edges['A-B'].classList.add('best');
+  refs.nodes['A'].classList.add('best');
+  refs.nodes['B'].classList.add('best');
+})();
+
+/* ================= 11 初始棋盘价值 ================= */
+fillBoard($('#zeroBoard'), Array(9).fill(''), -1, null);
+
+/* ================= 12 视频弹层 ================= */
+const modal=$('#videoModal'), video=$('#guideVideo');
+function openVideo(){
+  if(!modal) return;
+  modal.classList.add('show');
+  try{ video.play().catch(()=>{}); }catch(e){}
+}
+function closeVideo(){
+  if(!modal) return;
+  modal.classList.remove('show');
+  try{ video.pause(); }catch(e){}
+}
+if(modal){
+  const bv=$('#btnVideo'); if(bv) bv.addEventListener('click',openVideo);
+  const vp=$('#videoPoster'); if(vp) vp.addEventListener('click',openVideo);
+  $('#videoClose').addEventListener('click',closeVideo);
+  modal.addEventListener('click',e=>{ if(e.target===modal) closeVideo(); });
+}
+
+/* ================= 14 国际象棋 / 围棋 ================= */
+(function drawChess(){
+  const el=$('#chessBoard'); if(!el) return;
+  const back=['♜','♞','♝','♛','♚','♝','♞','♜'];
+  const front=['♖','♘','♗','♕','♔','♗','♘','♖'];
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      const d=document.createElement('div');
+      d.className='sq '+(((r+c)%2)?'d':'l');
+      let ch='', cls='';
+      if(r===0){ ch=back[c]; cls='pb'; }
+      else if(r===1){ ch='♟'; cls='pb'; }
+      else if(r===6){ ch='♙'; cls='pw'; }
+      else if(r===7){ ch=front[c]; cls='pw'; }
+      if(ch){ const s=document.createElement('span'); s.className=cls; s.textContent=ch; d.appendChild(s); }
+      el.appendChild(d);
+    }
+  }
+})();
+(function drawGo(){
+  const cv=document.getElementById('goBoard'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const S=cv.width, N=19, pad=46, step=(S-2*pad)/(N-1);
+  ctx.fillStyle='#d9b06c'; ctx.fillRect(0,0,S,S);
+  ctx.strokeStyle='#6d4b1e'; ctx.lineWidth=3;
+  for(let i=0;i<N;i++){
+    const p=pad+i*step;
+    ctx.beginPath(); ctx.moveTo(pad,p); ctx.lineTo(S-pad,p); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p,pad); ctx.lineTo(p,S-pad); ctx.stroke();
+  }
+  ctx.fillStyle='#5a3d1c';
+  [[3,3],[3,15],[15,3],[15,15],[9,9],[3,9],[9,3],[15,9],[9,15]].forEach(([r,c])=>{
+    ctx.beginPath(); ctx.arc(pad+c*step,pad+r*step,8,0,Math.PI*2); ctx.fill();
+  });
+  function stone(r,c,dark){
+    const x=pad+c*step, y=pad+r*step, rad=step*0.46;
+    ctx.save();
+    ctx.shadowColor='rgba(0,0,0,.4)'; ctx.shadowBlur=8; ctx.shadowOffsetY=3;
+    const g=ctx.createRadialGradient(x-rad*0.35,y-rad*0.4,rad*0.15,x,y,rad);
+    if(dark){ g.addColorStop(0,'#6a748a'); g.addColorStop(1,'#0c111c'); }
+    else{ g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#c3c9d3'); }
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,rad,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,y,rad,0,Math.PI*2); ctx.stroke();
+  }
+  [[9,9],[8,8],[10,10],[8,10],[10,8],[7,9],[11,9],[9,7],[9,11]].forEach(([r,c],i)=>stone(r,c,i%2===0));
+})();
+
+/* ================= 复制提示词 ================= */
+$$('[data-copy]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const box=btn.closest('.prompt-card').querySelector('.pc-b');
+    const txt=box.innerText.trim();
+    const done=()=>{ const old=btn.textContent; btn.textContent='✓ 已复制'; setTimeout(()=>btn.textContent=old,1400); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done,()=>fallback());
+    }else fallback();
+    function fallback(){
+      const ta=document.createElement('textarea');
+      ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){}
+      ta.remove();
+    }
+  });
 });
 
 /* ================= 幻灯片框架 ================= */
@@ -1101,12 +1661,7 @@ function go(i, opts){
   pager.innerHTML='<b>'+String(cur+1).padStart(2,'0')+'</b> / '+TOTAL;
   bar.style.width=((cur)/(TOTAL-1)*100)+'%';
   tocItems.forEach((t,k)=>t.classList.toggle('cur',k===cur));
-  btnPrev.disabled=(cur===0&&stepIdx===0);
-  btnNext.disabled=(cur===TOTAL-1&&stepIdx>=n);
-  if(prev!==cur){
-    if(prev===3) tttLeave();
-    if(cur===3) tttEnter();
-  }
+  refreshNavState();
   try{ history.replaceState(null,'','#'+(cur+1)); }catch(e){}
 }
 function next(){
@@ -1136,436 +1691,11 @@ $('#btnFull').addEventListener('click',toggleFull);
 btnPrev.addEventListener('click',()=>prev());
 btnNext.addEventListener('click',()=>next());
 
-/* ================= 活动1：井字棋 ================= */
-const gBoardEl=$('#gameBoard'), gStatus=$('#gameStatus'), gLevel=$('#gLevel'), gChances=$('#gChances');
-const gTimer=$('#gameTimer'), gNodes=$('#gNodes'), gLog=$('#gLog'), gChips=$('#gChips');
-const gNext=$('#gNext'), gRestart=$('#gRestart');
-const G={board:Array(9).fill(''),turn:'X',active:false,thinking:false,level:0,chances:3,round:0,timer:null,timeLeft:30};
-let nodeCount=0;
-
-function drawGameBoard(win){
-  fillBoard(gBoardEl,G.board,-1,win||null);
-  gBoardEl.classList.toggle('play', G.active && G.turn==='X' && !G.thinking);
-}
-function renderChips(){
-  Array.from(gChips.children).forEach((c,i)=>c.classList.toggle('cur',i===G.level));
-}
-function updateGameInfo(){
-  gLevel.textContent=G.level+' 段';
-  gChances.textContent=G.chances>0?Array(G.chances).fill('♥').join(' '):'—';
-  gChances.style.color=G.chances>0?'var(--gold)':'var(--muted)';
-  renderChips();
-}
-function stopTimer(){
-  if(G.timer){ clearInterval(G.timer); G.timer=null; }
-  gTimer.style.color='';
-}
-function startTimer(){
-  stopTimer();
-  G.timeLeft=30; gTimer.textContent='30 s';
-  G.timer=setInterval(()=>{
-    G.timeLeft--;
-    gTimer.textContent=G.timeLeft+' s';
-    gTimer.style.color=G.timeLeft<=10?'var(--red)':'var(--text)';
-    if(G.timeLeft<=0){ stopTimer(); if(G.active) finishRound('timeout'); }
-  },1000);
-}
-function tttEnter(){
-  if(G.active && G.turn==='X' && !G.thinking && !G.timer) startTimer();
-}
-function tttLeave(){ stopTimer(); }
-function addLog(level,nodes,ms,isRandom){
-  const d=document.createElement('div');
-  d.textContent=isRandom?('第 '+G.round+' 局 · 0 段 · 随机落子')
-    :('第 '+G.round+' 局 · '+level+' 段 · 搜索 '+nodes.toLocaleString()+' 个局面 · '+ms.toFixed(1)+' ms');
-  gLog.appendChild(d);
-  gLog.scrollTop=gLog.scrollHeight;
-}
-function newRound(){
-  stopTimer();
-  G.board=Array(9).fill(''); G.turn='X'; G.active=true; G.thinking=false; G.round++;
-  gNext.style.display='none';
-  gNodes.textContent='—';
-  gStatus.textContent='轮到你（X）落子';
-  drawGameBoard(); updateGameInfo();
-  if(slides[cur]===slides[3]) startTimer();
-}
-function resetGame(){
-  stopTimer();
-  G.level=0; G.chances=3; G.round=0;
-  gLog.innerHTML='<div class="lg-head">AI 搜索记录</div>';
-  gNodes.textContent='—';
-  updateGameInfo();
-  newRound();
-}
-function finishRound(kind,win){
-  stopTimer();
-  G.active=false; G.thinking=false;
-  drawGameBoard(win||null);
-  if(kind==='win'){
-    G.level=Math.min(5,G.level+1);
-    G.chances=3;
-    updateGameInfo();
-    gStatus.innerHTML='你赢了！晋级 <b style="color:var(--gold)">'+G.level+' 段</b>';
-    gNext.textContent='下一段挑战';
-    gNext.style.display='inline-block';
-  }else{
-    G.chances--;
-    updateGameInfo();
-    const head=kind==='draw'?'平局':kind==='timeout'?'超时':'AI 赢了';
-    if(G.chances<=0){
-      gStatus.innerHTML='挑战结束：你的段位是 <b style="color:var(--gold)">'+G.level+' 段</b>';
-      gNext.style.display='none';
-    }else{
-      gStatus.textContent=head+'，还剩 '+G.chances+' 次机会';
-      gNext.textContent='再来一局';
-      gNext.style.display='inline-block';
-    }
-  }
-}
-function randomMove(b){
-  const m=[]; for(let i=0;i<9;i++) if(!b[i]) m.push(i);
-  return m[Math.floor(Math.random()*m.length)];
-}
-function mm(b,player,depth,alpha,beta){
-  nodeCount++;
-  const w=winLineOf(b); if(w) return w.who==='X'?1:-1;
-  if(b.every(Boolean)) return 0;
-  if(depth===0) return 0;
-  const moves=[]; for(let i=0;i<9;i++) if(!b[i]) moves.push(i);
-  if(player==='X'){
-    let best=-2;
-    for(const m of moves){
-      b[m]='X'; const v=mm(b,'O',depth-1,alpha,beta); b[m]='';
-      if(v>best) best=v;
-      if(best>alpha) alpha=best;
-      if(alpha>=beta) break;
-    }
-    return best;
-  }else{
-    let best=2;
-    for(const m of moves){
-      b[m]='O'; const v=mm(b,'X',depth-1,alpha,beta); b[m]='';
-      if(v<best) best=v;
-      if(best<beta) beta=best;
-      if(alpha>=beta) break;
-    }
-    return best;
-  }
-}
-function bestAiMove(b,level){
-  nodeCount=0;
-  const depth=level>=5?9:level;
-  const moves=[]; for(let i=0;i<9;i++) if(!b[i]) moves.push(i);
-  let best=3, pick=[];
-  for(const m of moves){
-    b[m]='O';
-    const v=mm(b,'X',depth-1,-2,2);
-    b[m]='';
-    if(v<best){ best=v; pick=[m]; }
-    else if(v===best){ pick.push(m); }
-  }
-  return pick[Math.floor(Math.random()*pick.length)];
-}
-gBoardEl.addEventListener('click',e=>{
-  const cell=e.target.closest('.cell');
-  if(!cell||!G.active||G.turn!=='X'||G.thinking) return;
-  e.stopPropagation();
-  const i=+cell.dataset.i;
-  if(G.board[i]) return;
-  G.board[i]='X'; drawGameBoard(); stopTimer();
-  let w=winLineOf(G.board);
-  if(w){ finishRound('win',w); return; }
-  if(G.board.every(Boolean)){ finishRound('draw'); return; }
-  G.turn='O'; G.thinking=true; G.active=true;
-  gStatus.textContent='AI 思考中…'; drawGameBoard();
-  setTimeout(()=>{
-    const t0=performance.now();
-    let pick;
-    if(G.level===0){ nodeCount=1; pick=randomMove(G.board); }
-    else{ pick=bestAiMove(G.board,G.level); }
-    const ms=performance.now()-t0;
-    G.board[pick]='O';
-    G.thinking=false;
-    gNodes.textContent=nodeCount.toLocaleString();
-    addLog(G.level,nodeCount,ms,G.level===0);
-    const w2=winLineOf(G.board);
-    drawGameBoard(w2);
-    if(w2){ finishRound('lose',w2); return; }
-    if(G.board.every(Boolean)){ finishRound('draw'); return; }
-    G.turn='X'; gStatus.textContent='轮到你（X）落子'; drawGameBoard();
-    if(slides[cur]===slides[3]) startTimer();
-  },70);
-});
-gNext.addEventListener('click',()=>{ if(G.chances>0) newRound(); else resetGame(); });
-gRestart.addEventListener('click',resetGame);
-for(let i=0;i<=5;i++){
-  const c=document.createElement('button');
-  c.className='chip'; c.textContent=i+' 段';
-  c.addEventListener('click',()=>{ G.level=i; G.chances=3; updateGameInfo(); newRound(); });
-  gChips.appendChild(c);
-}
-resetGame();
-
-/* 活动1 思考题投票 */
-$$('.opt').forEach(o=>{
-  o.addEventListener('click',()=>{
-    $$('.opt').forEach(x=>x.classList.remove('sel'));
-    o.classList.add('sel');
-  });
-});
-
-/* ================= 活动2：博弈树构建 ================= */
-const buildTree=$('#buildTree');
-const buildProg=$('#buildProg'), treeHint=$('#treeHint'), buildReset=$('#buildReset');
-const B2={visible:new Set(['A']), expanded:new Set()};
-const buildNodeEls={};
-function svgEl(tag,attrs){
-  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
-  for(const k in attrs) el.setAttribute(k,attrs[k]);
-  return el;
-}
-function edgePath(from,to){
-  const p=POS[from], c=POS[to];
-  const y1=p[1]+91, y2=c[1]-2, my=(y1+y2)/2;
-  return 'M'+p[0]+','+y1+' C'+p[0]+','+my+' '+c[0]+','+my+' '+c[0]+','+y2;
-}
-function initBuilder(){
-  buildTree.innerHTML='<svg class="links" viewBox="0 0 800 466" preserveAspectRatio="none"></svg>';
-  ORDER.forEach(id=>{
-    const n=document.createElement('div');
-    n.className='node'; n.dataset.id=id;
-    n.style.left=POS[id][0]+'px'; n.style.top=POS[id][1]+'px';
-    n.innerHTML='<div class="lbl">'+id+'</div><div class="board"></div>';
-    buildTree.appendChild(n);
-    buildNodeEls[id]=n;
-  });
-  const tags=[['先手 X','MAX',16,'max'],['后手 O','MIN',130,'min'],['先手 X','MAX',244,'max'],['终局','',358,'']];
-  tags.forEach(t=>{
-    const d=document.createElement('div');
-    d.className='lvl-tag '+t[3];
-    d.style.top=t[2]+'px';
-    d.innerHTML='<b>'+t[0]+'</b>'+t[1];
-    buildTree.appendChild(d);
-  });
-  renderBuilder();
-}
-function renderBuilder(){
-  const svg=buildTree.querySelector('svg.links');
-  svg.innerHTML='';
-  ORDER.forEach(id=>{
-    const el=buildNodeEls[id];
-    const vis=B2.visible.has(id);
-    el.classList.toggle('show',vis);
-    if(!vis) return;
-    const arr=BOARDS[id];
-    const par=TREE[id].parent;
-    const ni=par?diffMove(BOARDS[par],arr):-1;
-    const boardEl=el.querySelector('.board');
-    fillBoard(boardEl,arr,ni,null);
-    const canExpand=TREE[id].children.length>0 && !B2.expanded.has(id);
-    el.classList.toggle('play',canExpand);
-  });
-  ORDER.forEach(id=>{
-    const par=TREE[id].parent;
-    if(par && B2.visible.has(par) && B2.visible.has(id)){
-      svg.appendChild(svgEl('path',{d:edgePath(par,id)}));
-    }
-  });
-  const n=B2.visible.size;
-  buildProg.textContent=n+' / 11';
-  let hint='';
-  if(n>=11) hint='构建完成：11 个棋盘、10 条分支。';
-  else if(!B2.expanded.has('A')) hint='点击棋盘 A 的任意空格，放出 X 的第一步。';
-  else if(!B2.expanded.has('C')||!B2.expanded.has('D')) hint='轮到 O：点击 C、D 的空格，展开对手的应手。';
-  else hint='最后一步：点击 E、F、G 的空格，展开到终局。';
-  treeHint.textContent=hint;
-}
-buildTree.addEventListener('click',e=>{
-  const nodeEl=e.target.closest('.node');
-  if(!nodeEl||!nodeEl.classList.contains('play')) return;
-  const cell=e.target.closest('.cell');
-  if(!cell||cell.classList.contains('x')||cell.classList.contains('o')) return;
-  const id=nodeEl.dataset.id;
-  if(!B2.expanded.has(id)){
-    B2.expanded.add(id);
-    TREE[id].children.forEach(c=>B2.visible.add(c));
-    renderBuilder();
-  }
-});
-buildReset.addEventListener('click',()=>{
-  B2.visible=new Set(['A']); B2.expanded.clear(); renderBuilder();
-});
-initBuilder();
-
-/* ================= 棋盘价值小测 ================= */
-(function(){
-  const fb=$('#quizFb');
-  const WHY={J:'中间一列 X 连成三子 → X 胜，记 +1。',I:'棋盘下满，谁都没有三连 → 平局，记 0。',H:'右边一列 O 连成三子 → X 负，记 −1。'};
-  let solved=0;
-  $$('.qcard').forEach(card=>{
-    const ans=card.dataset.ans;
-    card.querySelectorAll('.qbtn').forEach(btn=>{
-      btn.addEventListener('click',()=>{
-        if(card.dataset.done) return;
-        if(btn.dataset.v===ans){
-          card.dataset.done='1'; solved++;
-          btn.classList.add('ok');
-          card.querySelectorAll('.qbtn').forEach(b=>{ if(b!==btn) b.disabled=true; });
-          card.querySelector('.q-why').textContent=WHY[card.dataset.q];
-          if(solved===3){ fb.className='fb good'; fb.textContent='全部判断正确：X 胜记 +1，平局记 0，X 负记 −1。'; }
-          else{ fb.className='fb'; fb.textContent='已判断 '+solved+' / 3 个。'; }
-        }else{
-          btn.classList.add('no');
-          setTimeout(()=>btn.classList.remove('no'),650);
-          card.querySelector('.q-why').textContent='再想想：看看哪一方已经连成了三子。';
-        }
-      });
-    });
-  });
-})();
-
-/* ================= Minimax 推演 ================= */
-const mmTree=$('#mmTree'), mmNote=$('#mmNote'), mmProg=$('#mmProg');
-const mmNextBtn=$('#mmNext'), mmAutoBtn=$('#mmAuto'), mmResetBtn=$('#mmReset');
-const VAL={A:1,B:1,C:0,D:-1,E:0,F:1,G:0,H:-1,I:0,J:1,K:0};
-const MM_STEPS=[
-  {ids:[], note:'现在每个棋盘还没有分数。点“下一步”，从最底下的终局开始打分。'},
-  {ids:['B','H','I','J','K'], note:'终局直接打分：<b>X 胜 +1</b>、<b>平局 0</b>、<b>X 负 −1</b>。B、H、I、J、K 都是终局。'},
-  {ids:['E','F','G'], note:'轮到 <b>X（MAX）</b>：E = max(0) = <i>0</i>，F = max(+1) = <i>+1</i>，G = max(0) = <i>0</i>。'},
-  {ids:['C','D'], note:'轮到 <b>O（MIN）</b>：C = min(0, +1) = <i>0</i>，D = min(0, −1) = <i>−1</i>。'},
-  {ids:['A'], note:'根节点 <b>A = max(+1, 0, −1) = +1</b>：先手 X 选 <b>B（中心）</b>，直接获胜！'}
-];
-const mmRefs={nodes:{},vals:{},edges:{}};
-function valClass(v){ return v>0?'p1':v<0?'m1':'z'; }
-function valText(v){ return v>0?'+1':v<0?'−1':'0'; }
-function initMinimax(){
-  mmTree.innerHTML='<svg class="links" viewBox="0 0 800 466" preserveAspectRatio="none"></svg>';
-  const svg=mmTree.querySelector('svg.links');
-  ORDER.forEach(id=>{
-    const par=TREE[id].parent;
-    if(par){
-      const p=svgEl('path',{d:edgePath(par,id)});
-      svg.appendChild(p);
-      mmRefs.edges[par+'-'+id]=p;
-    }
-  });
-  ORDER.forEach(id=>{
-    const n=document.createElement('div');
-    n.className='node show'; n.dataset.id=id;
-    n.style.left=POS[id][0]+'px'; n.style.top=POS[id][1]+'px';
-    n.innerHTML='<div class="lbl">'+id+'</div><div class="board"></div><div class="val '+valClass(VAL[id])+'">'+valText(VAL[id])+'</div>';
-    mmTree.appendChild(n);
-    fillBoard(n.querySelector('.board'),BOARDS[id],-1,null);
-    mmRefs.nodes[id]=n; mmRefs.vals[id]=n.querySelector('.val');
-  });
-  const tags=[['先手 X','MAX',16,'max'],['后手 O','MIN',130,'min'],['先手 X','MAX',244,'max'],['终局','',358,'']];
-  tags.forEach(t=>{
-    const d=document.createElement('div');
-    d.className='lvl-tag '+t[3];
-    d.style.top=t[2]+'px';
-    d.innerHTML='<b>'+t[0]+'</b>'+t[1];
-    mmTree.appendChild(d);
-  });
-}
-let mmStep=0, mmTimer=null;
-function renderMM(){
-  const revealed=new Set();
-  for(let s=1;s<=mmStep;s++) MM_STEPS[s].ids.forEach(id=>revealed.add(id));
-  ORDER.forEach(id=>mmRefs.vals[id].classList.toggle('show',revealed.has(id)));
-  mmNote.innerHTML=MM_STEPS[mmStep].note;
-  mmProg.textContent=mmStep+' / 4';
-  const best=mmStep>=4;
-  mmRefs.edges['A-B'].classList.toggle('best',best);
-  mmRefs.nodes['A'].classList.toggle('best',best);
-  mmRefs.nodes['B'].classList.toggle('best',best);
-  mmNextBtn.disabled=(mmStep>=4);
-}
-function mmNext(){
-  if(mmStep<4){ mmStep++; renderMM(); }
-  if(mmStep>=4){ stopAuto(); }
-}
-function stopAuto(){
-  if(mmTimer){ clearInterval(mmTimer); mmTimer=null; }
-  mmAutoBtn.textContent='自动演示';
-}
-function mmReset(){
-  stopAuto(); mmStep=0; renderMM();
-}
-mmNextBtn.addEventListener('click',mmNext);
-mmResetBtn.addEventListener('click',mmReset);
-mmAutoBtn.addEventListener('click',()=>{
-  if(mmTimer){ stopAuto(); return; }
-  if(mmStep>=4) mmStep=0;
-  renderMM();
-  mmAutoBtn.textContent='暂停';
-  mmTimer=setInterval(()=>{
-    if(mmStep>=4){ stopAuto(); return; }
-    mmNext();
-  },1700);
-});
-initMinimax();
-renderMM();
-
-/* ================= 五子棋装饰棋盘 ================= */
-(function drawGomoku(){
-  const cv=document.getElementById('gomokuArt');
-  if(!cv) return;
-  const ctx=cv.getContext('2d');
-  const S=700, N=15, pad=52, step=(S-2*pad)/(N-1);
-  ctx.fillStyle='#d9b06c'; ctx.fillRect(0,0,S,S);
-  ctx.strokeStyle='#7a5626'; ctx.lineWidth=2.2;
-  for(let i=0;i<N;i++){
-    const p=pad+i*step;
-    ctx.beginPath(); ctx.moveTo(pad,p); ctx.lineTo(S-pad,p); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(p,pad); ctx.lineTo(p,S-pad); ctx.stroke();
-  }
-  ctx.fillStyle='#5a3d1c';
-  [[3,3],[3,11],[11,3],[11,11],[7,7]].forEach(([r,c])=>{
-    ctx.beginPath(); ctx.arc(pad+c*step,pad+r*step,6,0,Math.PI*2); ctx.fill();
-  });
-  function stone(r,c,dark){
-    const x=pad+c*step, y=pad+r*step, rad=step*0.42;
-    const g=ctx.createRadialGradient(x-rad*0.35,y-rad*0.4,rad*0.15,x,y,rad);
-    if(dark){ g.addColorStop(0,'#5b6478'); g.addColorStop(1,'#0c111c'); }
-    else{ g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#b9bfc9'); }
-    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,rad,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1.5; ctx.stroke();
-  }
-  [[7,5],[7,6],[7,7],[7,8], [6,6],[8,7],[5,7],[8,5]].forEach(([r,c],i)=>stone(r,c,i<4));
-})();
-
-/* ================= 复制提示词 ================= */
-$$('[data-copy]').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    const box=btn.closest('.prompt-card').querySelector('.pc-b');
-    const txt=box.innerText.trim();
-    const done=()=>{ const old=btn.textContent; btn.textContent='✓ 已复制'; setTimeout(()=>btn.textContent=old,1400); };
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(done,()=>fallback());
-    }else fallback();
-    function fallback(){
-      const ta=document.createElement('textarea');
-      ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
-      document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); done(); }catch(e){}
-      ta.remove();
-    }
-  });
-});
-
-/* ================= 视频弹层 ================= */
-const modal=$('#videoModal'), video=$('#guideVideo');
-$('#btnVideo').addEventListener('click',()=>{ modal.classList.add('show'); });
-function closeVideo(){ modal.classList.remove('show'); try{ video.pause(); }catch(e){} }
-$('#videoClose').addEventListener('click',closeVideo);
-modal.addEventListener('click',e=>{ if(e.target===modal) closeVideo(); });
-
 /* ================= 交互：点击 / 滚轮 / 触摸 / 键盘 ================= */
-const NO_ADV='button,a,input,label,select,textarea,.no-advance,.overlay,.toc-item,.ctrls,.pnav,.blackout,.modal';
+const NO_ADV='button,a,input,label,select,textarea,.no-advance,.overlay,.toc-item,.ctrls,.pnav,.blackout,.modal,.g-log';
 stage.addEventListener('click',e=>{
   if(modal.classList.contains('show')) return;
-  if(!e.target.isConnected) return; // 点击的元素已被组件重绘移除：视为组件已消费本次点击，不翻页
+  if(!e.target.isConnected) return;
   if(e.target.closest(NO_ADV)) return;
   if(overlay.classList.contains('show')){ closeOverlay(); return; }
   if(blackout.classList.contains('show')){ blackout.classList.remove('show'); return; }
@@ -1575,7 +1705,7 @@ let wAcc=0,wTimer=0;
 const NOTCH=40;
 function flushWheel(){ const a=wAcc; wAcc=0; if(Math.abs(a)>=24)(a>0?next():prev()); }
 stage.addEventListener('wheel',e=>{
-  if(e.target.closest('.no-advance,.overlay,.log')) return;
+  if(e.target.closest('.no-advance,.overlay,.g-log,.modal')) return;
   const d=e.deltaY*(e.deltaMode===1?16:(e.deltaMode===2?400:1));
   if(!d) return;
   if(Math.abs(d)>=NOTCH){ wAcc=0; clearTimeout(wTimer); d>0?next():prev(); return; }
@@ -1598,8 +1728,9 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Escape') closeVideo();
     return;
   }
-  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
-  if((e.key===' '||e.key==='Enter')&&e.target.tagName==='BUTTON') return;
+  const tg=e.target;
+  if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA')) return;
+  if((e.key===' '||e.key==='Enter')&&tg&&tg.tagName==='BUTTON') return;
   switch(e.key){
     case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
       e.preventDefault(); next(); break;
@@ -1629,7 +1760,5 @@ fit();
 })();
 })();
 </script>
-  </div>
-</div>
 </body>
 </html>
