@@ -34,6 +34,7 @@ body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
   transition:opacity .4s ease,transform .4s ease,visibility 0s linear .4s}
 .step.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;
   transition:opacity .4s ease,transform .4s ease,visibility 0s}
+.step.off{opacity:0!important;visibility:hidden!important;transform:none!important;pointer-events:none!important;transition:opacity .22s ease}
 @media (prefers-reduced-motion:reduce){.step,.step.on{transition:none}}
 
 /* ---------- 页眉 ---------- */
@@ -296,14 +297,33 @@ button{font-family:inherit}
   border:none;background:transparent;border-radius:0;overflow:visible}
 
 /* ---------- 11 整个博弈树（段位 = 层数） ---------- */
-.s11{position:absolute;left:64px;right:64px;top:116px;bottom:46px;display:flex;gap:30px;align-items:center}
-.s11-left{width:424px;flex:none}
-.blk{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-bottom:16px}
-.bk-top{display:flex;align-items:center;gap:16px}
-.bk-val{font-size:54px;font-weight:800;color:var(--cyan);line-height:1}
-.bk-t{font-size:27px;font-weight:750;line-height:1.4}
-.bk-t.cyan{color:var(--cyan)}
-.bk-s{font-size:18px;line-height:1.65;color:var(--muted);margin-top:8px}
+.s11{position:absolute;left:64px;right:64px;top:116px;bottom:46px;display:flex;gap:26px}
+.s11-left{width:432px;flex:none;display:flex;flex-direction:column;gap:14px;padding-top:4px}
+.s11-item{display:flex;gap:12px;font-size:25px;line-height:1.5;align-items:flex-start}
+.s11-item .sq{width:9px;height:9px;border-radius:2px;background:var(--gold);margin-top:15px;flex:none}
+.s11-item.sub{font-size:22px;padding-left:28px}
+.s11-mini{display:flex;flex-direction:column;align-items:center;gap:6px;margin-left:22px;width:132px}
+.vbadge{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:13px;line-height:1.55;
+  color:var(--cyan);background:#0b1426;border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.s11-node .vbadge{font-size:11.5px;padding:0 5px;line-height:1.5}
+.s11-mini .vbadge{font-size:15px;padding:2px 10px}
+.s11-stage{position:relative;flex:1;min-width:0;height:100%}
+.s11-pan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.s11-inner{position:relative;width:680px;height:300px;flex:none}
+.s11-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.s11-lines path{stroke:#3f66a8;stroke-width:2;fill:none}
+.s11-node{position:absolute;display:flex;flex-direction:column;align-items:center;gap:5px}
+#s11TreeA{position:absolute;left:44px;top:8px;width:800px;height:466px;transform:scale(.74);transform-origin:0 0;
+  border:none;background:transparent;border-radius:0;overflow:visible}
+.s11-rank{height:500px;display:flex;align-items:center;justify-content:center}
+.rank-card{width:540px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 28px 32px;text-align:center}
+.rc-t{font-size:36px;font-weight:800;letter-spacing:.02em}
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.rc-cell{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 8px 18px}
+.rc-k{font-size:18px;color:var(--muted)}
+.rc-v{font-size:32px;font-weight:800;margin-top:10px}
+.s11-chart{height:420px;display:flex;align-items:center}
+.s11-chart .dep-chart{width:100%;flex:none}
 .dep-chart{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 26px}
 .dep-head{font-size:19px;font-weight:700;color:var(--cyan);margin-bottom:12px}
 .brow{display:grid;grid-template-columns:72px 1fr 108px;align-items:center;gap:12px;height:52px}
@@ -720,27 +740,50 @@ button{font-family:inherit}
       <div class="head"><span class="bar"></span><h2>整个博弈树</h2></div>
       <div class="s11">
         <div class="s11-left">
-          <div class="blk">
-            <div class="bk-top">
-              <div class="board mb" id="zeroBoard" style="width:72px;height:72px;font-size:28px"></div>
-              <div class="bk-val">0</div>
-            </div>
-            <div class="bk-t" style="margin-top:10px">初始棋盘的价值是 0</div>
-            <div class="bk-s">双方都足够聪明，结果就是平局。</div>
+          <div class="s11-item step" data-step="1"><span class="sq"></span><span>找到残局 A</span></div>
+          <div class="s11-item step" data-step="4"><span class="sq"></span><span>初始棋盘价值的含义？</span></div>
+          <div class="s11-mini step" data-step="5">
+            <div class="board mb" id="zeroBoard" style="width:96px;height:96px;font-size:36px"></div>
+            <div class="vbadge">Value: 0</div>
           </div>
-          <div class="blk step" style="margin-bottom:0">
-            <div class="bk-t cyan">AI 段位 = 搜索层数</div>
-            <div class="bk-s">0 段随机落子；5 段一路搜到终局，几乎不会输。</div>
-          </div>
+          <div class="s11-item step" data-step="6"><span class="sq"></span><span>双方都足够聪明的情况下，这局棋的最终结果会是平局</span></div>
+          <div class="s11-item step" data-step="7"><span class="sq"></span><span>活动 1 里 AI 段位数字的含义？</span></div>
+          <div class="s11-item sub step" data-step="8"><span class="sq"></span><span>博弈树的搜索层数</span></div>
         </div>
-        <div class="dep-chart">
-          <div class="dep-head">从空棋盘出发，要看的局面数</div>
-          <div class="brow"><span class="bl">1 段</span><span class="btrack"><i style="--w:22%"></i></span><b>9</b></div>
-          <div class="brow"><span class="bl">2 段</span><span class="btrack"><i style="--w:44%"></i></span><b>81</b></div>
-          <div class="brow"><span class="bl">3 段</span><span class="btrack"><i style="--w:65%"></i></span><b>585</b></div>
-          <div class="brow"><span class="bl">4 段</span><span class="btrack"><i style="--w:84%"></i></span><b>3,609</b></div>
-          <div class="brow last"><span class="bl">5 段</span><span class="btrack"><i style="--w:100%"></i></span><b>18,729</b></div>
-          <div class="dep-note">每多算一层，要看的局面就多好几倍。</div>
+        <div class="s11-stage">
+          <div class="s11-pan step" data-step="0" data-hide-after="2">
+            <div class="s11-inner" id="emptyTree"></div>
+          </div>
+          <div class="s11-pan step" data-step="2" data-hide-after="3">
+            <div class="s11-inner"><div id="s11TreeA" class="tree-wrap"></div></div>
+          </div>
+          <div class="s11-pan step" data-step="3" data-hide-after="7">
+            <div class="s11-inner" id="valTree"></div>
+          </div>
+          <div class="s11-pan step" data-step="7" data-hide-after="8">
+            <div class="s11-inner s11-rank">
+              <div class="rank-card">
+                <div class="rc-t">井字棋“段位”挑战</div>
+                <div class="rc-grid">
+                  <div class="rc-cell"><div class="rc-k">当前难度</div><div class="rc-v">🌱（难度 0）</div></div>
+                  <div class="rc-cell"><div class="rc-k">剩余机会</div><div class="rc-v">❤️❤️❤️</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="s11-pan step" data-step="8">
+            <div class="s11-inner s11-chart">
+              <div class="dep-chart">
+                <div class="dep-head">从空棋盘出发，要看的局面数</div>
+                <div class="brow"><span class="bl">1 段</span><span class="btrack"><i style="--w:22%"></i></span><b>9</b></div>
+                <div class="brow"><span class="bl">2 段</span><span class="btrack"><i style="--w:44%"></i></span><b>81</b></div>
+                <div class="brow"><span class="bl">3 段</span><span class="btrack"><i style="--w:65%"></i></span><b>585</b></div>
+                <div class="brow"><span class="bl">4 段</span><span class="btrack"><i style="--w:84%"></i></span><b>3,609</b></div>
+                <div class="brow last"><span class="bl">5 段</span><span class="btrack"><i style="--w:100%"></i></span><b>18,729</b></div>
+                <div class="dep-note">每多算一层，要看的局面就多好几倍。</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1644,6 +1687,51 @@ function mmReset(){ stopAuto(); mmStep=0; renderMM(); }
   refs.nodes['B'].classList.add('best');
 })();
 
+/* ================= 11 初始价值与搜索层数 ================= */
+(function initS11(){
+  const NS='http://www.w3.org/2000/svg';
+  function buildEmpty(el, withVal){
+    if(!el) return;
+    const W=680, root={size:68,cx:340,top:0};
+    const child={size:46,top:withVal?150:140};
+    const svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('class','s11-lines'); svg.setAttribute('viewBox','0 0 680 300');
+    const cxs=[]; for(let i=0;i<9;i++) cxs.push(W/9*(i+0.5));
+    const y0=withVal? root.top+root.size+34 : root.top+root.size+2;
+    const y1=child.top-4;
+    cxs.forEach(cx=>{
+      const p=document.createElementNS(NS,'path');
+      p.setAttribute('d','M'+root.cx+','+y0+' L'+cx+','+y1);
+      svg.appendChild(p);
+    });
+    el.appendChild(svg);
+    function node(arr,size,cx,top){
+      const d=document.createElement('div'); d.className='s11-node';
+      d.style.left=(cx-size/2)+'px'; d.style.top=top+'px';
+      d.appendChild(makeMini(arr,size));
+      if(withVal){
+        const b=document.createElement('div'); b.className='vbadge'; b.textContent='Value: 0';
+        d.appendChild(b);
+      }
+      el.appendChild(d);
+    }
+    node(Array(9).fill(''), root.size, root.cx, root.top);
+    cxs.forEach((cx,i)=>{
+      const arr=Array(9).fill(''); arr[i]='X';
+      node(arr, child.size, cx, child.top);
+    });
+  }
+  buildEmpty($('#emptyTree'), false);
+  buildEmpty($('#valTree'), true);
+  const t=$('#s11TreeA');
+  if(t){
+    const refs=buildTreeInto(t,true);
+    refs.edges['A-B'].classList.add('best');
+    refs.nodes['A'].classList.add('best');
+    refs.nodes['B'].classList.add('best');
+  }
+})();
+
 /* ================= 11 初始棋盘价值 ================= */
 fillBoard($('#zeroBoard'), Array(9).fill(''), -1, null);
 
@@ -1747,10 +1835,22 @@ const tocItems=slides.map((s,i)=>{
   toc.appendChild(d);
   return d;
 });
-function stepsOf(s){ return Array.from(s.querySelectorAll('.step')); }
+function stepCountOf(s){
+  const els=Array.from(s.querySelectorAll('.step'));
+  let cnt=0;
+  els.forEach(el=>{ if(el.hasAttribute('data-step')) cnt=Math.max(cnt,+el.dataset.step+1); else cnt++; });
+  return cnt;
+}
 function showSteps(n){
-  const ss=stepsOf(slides[cur]);
-  ss.forEach((el,i)=>el.classList.toggle('on', i<n));
+  const slide=slides[cur];
+  const els=Array.from(slide.querySelectorAll('.step'));
+  let k=0;
+  els.forEach(el=>{
+    const idx=el.hasAttribute('data-step')? +el.dataset.step : k++;
+    el.classList.toggle('on', idx<n);
+    const ha=el.dataset.hideAfter;
+    el.classList.toggle('off', ha!==undefined && n>+ha);
+  });
   stepIdx=n;
 }
 function go(i, opts){
@@ -1762,7 +1862,7 @@ function go(i, opts){
     cur=i;
     slides[cur].classList.add('active');
   }
-  const n=stepsOf(slides[cur]).length;
+  const n=stepCountOf(slides[cur]);
   const start=(opts.all===true)?n:(slides[cur].dataset.start==='0'?0:(n?1:0));
   showSteps(start);
   pager.innerHTML='<b>'+String(cur+1).padStart(2,'0')+'</b> / '+TOTAL;
@@ -1772,7 +1872,7 @@ function go(i, opts){
   try{ history.replaceState(null,'','#'+(cur+1)); }catch(e){}
 }
 function next(){
-  const n=stepsOf(slides[cur]).length;
+  const n=stepCountOf(slides[cur]);
   if(stepIdx<n){ showSteps(stepIdx+1); refreshNavState(); }
   else go(cur+1);
 }
@@ -1781,7 +1881,7 @@ function prev(){
   else if(cur>0) go(cur-1,{all:true});
 }
 function refreshNavState(){
-  const n=stepsOf(slides[cur]).length;
+  const n=stepCountOf(slides[cur]);
   btnPrev.disabled=(cur===0&&stepIdx===0);
   btnNext.disabled=(cur===TOTAL-1&&stepIdx>=n);
 }
