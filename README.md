@@ -17,6 +17,7 @@
 | [structure](structure/) | 力要有人接住 · 建筑与结构 | 受力、稳定性与建筑结构探究。 |
 | [robotics](robotics/) | 机器人与自动化 | 机械臂三关节模型、逆运动学、编程与视觉分拣。 |
 | [telescope](telescope/) | 逐梦星河 · 望远镜的辉煌足迹 | 科技课天文专题课件：望远镜发展史。 |
+| [chess](chess/) | 人工智能如何下棋？ | 从井字棋对战、博弈树构建、Minimax 推演，到大模型编程与 AlphaGo。 |
 
 ## 说明
 

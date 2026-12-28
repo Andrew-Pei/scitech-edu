@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>井字棋"段位"挑战</title>
+    <style>
+      body {
+        font-family: "Arial", sans-serif;
+        background: linear-gradient(to bottom right, #f0f4f8, #d9e2ec);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        color: #4a5568;
+      }
+
+      .game-container {
+        text-align: center;
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        width: 500px;
+        box-sizing: border-box;
+      }
+
+      h1 {
+        color: #2b3e50;
+        margin-bottom: 15px;
+        font-size: 2.2em;
+      }
+
+      .controls {
+        margin-bottom: 15px;
+      }
+
+      .difficulty-selector {
+        margin-bottom: 10px;
+      }
+
+      .difficulty-selector label {
+        display: inline-block;
+        width: 80px;
+        text-align: left;
+      }
+
+      .status {
+        font-size: 1.4em;
+        margin: 15px 0;
+        min-height: 1.5em;
+        font-weight: bold;
+        color: #334e68;
+      }
+
+      .game-info {
+        display: flex;
+        justify-content: space-around;
+        margin: 15px 0;
+        padding: 10px;
+        background-color: #f7fafc;
+        border-radius: 8px;
+      }
+
+      .info-item {
+        text-align: center;
+      }
+
+      .info-label {
+        font-size: 0.9em;
+        color: #718096;
+        margin-bottom: 5px;
+      }
+
+      .info-value {
+        font-size: 1.3em;
+        font-weight: bold;
+        color: #2b3e50;
+      }
+
+      .timer {
+        font-size: 1.2em;
+        color: #e53e3e;
+        font-weight: bold;
+        margin: 10px 0;
+        min-height: 1.5em;
+      }
+
+      .timer.warning {
+        color: #f56565;
+        animation: pulse 1s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+
+      .rank-display {
+        font-size: 1.8em;
+        color: #4299e1;
+        font-weight: bold;
+        margin: 20px 0;
+        padding: 15px;
+        background-color: #ebf8ff;
+        border-radius: 8px;
+        border: 2px solid #4299e1;
+      }
+
+      /* 右侧用时记录面板样式 */
+      .log-panel {
+        position: fixed;
+        right: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 260px;
+        max-height: 95vh;
+        /* min-height: 320px; */
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        padding: 16px 18px;
+        box-sizing: border-box;
+        font-size: 0.9em;
+        color: #2d3748;
+        overflow-y: auto;
+        z-index: 10;
+      }
+
+      .log-title {
+        font-weight: bold;
+        font-size: 1.1em;
+        color: #2b3e50;
+        margin-bottom: 8px;
+      }
+
+      .log-subtitle {
+        font-size: 0.8em;
+        color: #718096;
+        margin-bottom: 10px;
+      }
+
+      .log-game-header {
+        margin-top: 10px;
+        margin-bottom: 4px;
+        font-weight: bold;
+        color: #3182ce;
+      }
+
+      .log-entry {
+        padding: 8px 10px;
+        border-radius: 8px;
+        background-color: #f7fafc;
+        margin-bottom: 8px;
+        border: 1px solid #e2e8f0;
+        line-height: 1.4;
+      }
+
+      .log-entry:last-child {
+        margin-bottom: 0;
+      }
+
+      .entry-meta {
+        font-size: 0.85em;
+        color: #718096;
+        margin-bottom: 4px;
+      }
+
+      .entry-body {
+        font-weight: bold;
+        color: #2d3748;
+      }
+
+      .entry-time {
+        font-size: 0.85em;
+        color: #805ad5;
+        margin-top: 2px;
+      }
+
+      .entry-bar-wrapper {
+        margin-top: 4px;
+        height: 6px;
+        background-color: #edf2f7;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .entry-bar {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #63b3ed, #805ad5);
+        width: 0;
+        transition: width 0.4s ease-out;
+      }
+
+      /* 突出显示 AI 思考时间区域 */
+      #thinking-time {
+        display: none; /* 默认不显示，避免一开始出现空框 */
+        font-size: 1.1em;
+        color: #805ad5;
+        font-weight: bold;
+        background-color: #faf5ff;
+        border-radius: 6px;
+        padding: 6px 10px;
+        border: 1px dashed #b794f4;
+        margin-top: 4px;
+        min-height: 1.4em;
+      }
+
+      .thinking-active {
+        animation: thinkingPulse 0.8s infinite;
+      }
+
+      @keyframes thinkingPulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(128, 90, 213, 0.6);
+        }
+        70% {
+          box-shadow: 0 0 0 8px rgba(128, 90, 213, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(128, 90, 213, 0);
+        }
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-gap: 10px;
+        margin: 20px auto;
+        max-width: 300px;
+      }
+
+      .cell {
+        width: 90px;
+        height: 90px;
+        background-color: #edf2f7;
+        border-radius: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 2.5em;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .cell.disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+
+      .cell:hover {
+        background-color: #e2e8f0;
+      }
+
+      .cell.x {
+        color: #e53e3e; /* 红色 */
+      }
+
+      .cell.o {
+        color: #3182ce; /* 蓝色 */
+      }
+
+      button {
+        background-color: #4299e1;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        font-size: 1.1em;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background-color 0.3s;
+      }
+
+      button:hover {
+        background-color: #3182ce;
+      }
+
+      .thinking {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .questions-section {
+        margin-top: 30px;
+        padding: 20px;
+        background-color: #f7fafc;
+        border-radius: 8px;
+        text-align: left;
+      }
+
+      .questions-section h3 {
+        color: #2b3e50;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #4299e1;
+        padding-bottom: 5px;
+      }
+
+      .question {
+        margin-bottom: 20px;
+      }
+
+      .question p {
+        font-weight: bold;
+        color: #4a5568;
+        margin-bottom: 8px;
+      }
+
+      .answer-box {
+        width: 100%;
+        min-height: 60px;
+        padding: 10px;
+        border: 1px solid #cbd5e0;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 0.95em;
+        resize: vertical;
+        box-sizing: border-box;
+      }
+
+      .answer-box:focus {
+        outline: none;
+        border-color: #4299e1;
+        box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game-container">
+        <h1>井字棋"段位"挑战</h1>
+        <div class="game-info">
+          <div class="info-item">
+            <div class="info-label">当前段位</div>
+            <div class="info-value" id="current-difficulty">0</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">剩余机会</div>
+            <div class="info-value" id="remaining-chances">❤️❤️❤️</div>
+          </div>
+        </div>
+        <div class="status" id="status">请点击“开始挑战”按钮开始游戏</div>
+        <div class="timer" id="timer"></div>
+        <button id="start-game">开始挑战</button>
+        <div
+          class="status"
+          id="thinking-time"
+        ></div>
+        <div class="rank-display" id="rank-display" style="display: none;"></div>
+        <div class="board" id="board">
+          <div class="cell" data-index="0"></div>
+          <div class="cell" data-index="1"></div>
+          <div class="cell" data-index="2"></div>
+          <div class="cell" data-index="3"></div>
+          <div class="cell" data-index="4"></div>
+          <div class="cell" data-index="5"></div>
+          <div class="cell" data-index="6"></div>
+          <div class="cell" data-index="7"></div>
+          <div class="cell" data-index="8"></div>
+        </div>
+        <button id="next-challenge" style="display: none;">下一局挑战</button>
+      </div>
+
+      <div class="log-panel" id="log-panel">
+        <div class="log-title">AI 思考用时记录</div>
+        <!-- 动态日志内容插入到这里 -->
+      </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const boardElement = document.getElementById("board");
+        const statusElement = document.getElementById("status");
+        const startButton = document.getElementById("start-game");
+        const nextChallengeButton = document.getElementById("next-challenge");
+        const currentDifficultyElement = document.getElementById("current-difficulty");
+        const remainingChancesElement = document.getElementById("remaining-chances");
+        const timerElement = document.getElementById("timer");
+        const rankDisplayElement = document.getElementById("rank-display");
+        const logPanelElement = document.getElementById("log-panel");
+
+        let board = ["", "", "", "", "", "", "", "", ""];
+        let currentPlayer = "X"; // X is human, O is AI
+        let gameActive = false; // 初始不激活，等待点击“开始挑战”
+        let gameStarted = false; // 标记是否已经点击过开始
+        let gameIndex = 0; // 当前是第几局
+        let moveNumber = 0; // 当前局中第几步 AI 落子
+        let aiThinking = false;
+        let currentDifficulty = 0;
+        let remainingChances = 3;
+        let timerInterval = null;
+        let timeLeft = 30;
+
+        const winningConditions = [
+          [0, 1, 2],
+          [3, 4, 5],
+          [6, 7, 8], // 行
+          [0, 3, 6],
+          [1, 4, 7],
+          [2, 5, 8], // 列
+          [0, 4, 8],
+          [2, 4, 6], // 对角线
+        ];
+
+        function startTimer() {
+          clearTimer();
+          timeLeft = 30;
+          updateTimerDisplay();
+          timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+              clearTimer();
+              // 时间到，自动判输
+              statusElement.textContent = "时间到！您输了！";
+              gameActive = false;
+              disableAllCells();
+              handleGameLoss();
+            }
+          }, 1000);
+        }
+
+        function clearTimer() {
+          if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+          }
+        }
+
+        function updateTimerDisplay() {
+          if (timeLeft <= 10) {
+            timerElement.textContent = `倒计时: ${timeLeft} 秒`;
+            timerElement.classList.add("warning");
+          } else {
+            timerElement.textContent = `倒计时: ${timeLeft} 秒`;
+            timerElement.classList.remove("warning");
+          }
+        }
+
+        function handleCellClick(e) {
+          if (!gameActive || currentPlayer !== "X" || aiThinking) return;
+
+          const cell = e.target;
+          const index = parseInt(cell.getAttribute("data-index"));
+
+          if (board[index] !== "") return;
+
+          // 立即绘制玩家棋子
+          makeMove(index, "X");
+          clearTimer(); // 清除倒计时
+
+          // 检查游戏是否因玩家落子而结束
+          if (checkGameEnd()) return;
+
+          // AI回合
+          currentPlayer = "O";
+          statusElement.textContent = "AI 思考中...";
+          aiThinking = true;
+
+          // 添加这一行来获取显示思考时间的元素
+          const thinkingTimeElement = document.getElementById("thinking-time");
+          thinkingTimeElement.textContent = ""; // 清空之前的内容
+          thinkingTimeElement.style.display = "inline-block";
+          thinkingTimeElement.classList.add("thinking-active");
+
+          // 记录开始时间
+          const startTime = Date.now();
+
+          // 启动定时器来更新显示的思考时间
+          const timer = setInterval(() => {
+            const elapsed = ((Date.now() - startTime) / 1000).toFixed(3);
+            thinkingTimeElement.textContent = `AI 思考时间: ${elapsed} 秒`;
+          }, 100); // 每100毫秒更新一次
+
+          // 使用setTimeout让UI有机会更新，然后执行AI思考
+          // 使用 requestAnimationFrame 确保在下一帧执行，让UI先更新
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              aiMove();
+              aiThinking = false;
+              // 停止计时器并显示最终时间
+              clearInterval(timer);
+              const elapsed = ((Date.now() - startTime) / 1000).toFixed(3);
+              thinkingTimeElement.textContent = `🤖 AI 思考时间: ${elapsed} 秒`;
+              thinkingTimeElement.classList.remove("thinking-active");
+
+              // 记录本次 AI 落子的思考时间
+              logAiMoveTime(gameIndex, moveNumber + 1, currentDifficulty, elapsed);
+              moveNumber++;
+              
+              // AI下完后，如果是玩家回合，启动倒计时
+              if (currentPlayer === "X" && gameActive) {
+                startTimer();
+              }
+            }, 10);
+          });
+        }
+
+        function makeMove(index, player) {
+          board[index] = player;
+          const cell = document.querySelector(`[data-index="${index}"]`);
+          cell.textContent = player;
+          cell.classList.add(player.toLowerCase());
+        }
+
+        function simulateComputation(depth) {
+          // 大幅增加计算负载，让差异更明显
+          // 使用指数增长来模拟组合爆炸，但限制最大迭代次数以避免浏览器长时间卡死
+          const maxIterations = 50000000; // 限制最大迭代次数（约5秒的计算量）
+          const iterations = Math.min(Math.pow(2, depth) * 2000000, maxIterations);
+
+          let result = 0;
+          for (let i = 0; i < iterations; i++) {
+            result += Math.random(); // 模拟实际计算
+          }
+          return result;
+        }
+
+        function checkWin(currentBoard) {
+          for (let condition of winningConditions) {
+            const [a, b, c] = condition;
+            if (
+              currentBoard[a] &&
+              currentBoard[a] === currentBoard[b] &&
+              currentBoard[a] === currentBoard[c]
+            ) {
+              return currentBoard[a];
+            }
+          }
+          return null;
+        }
+
+        function checkDraw(currentBoard) {
+          return !currentBoard.includes("");
+        }
+
+        function handleGameWin() {
+          clearTimer();
+          statusElement.textContent = "恭喜您获胜！段位提升！";
+          // 段位提升
+          currentDifficulty++;
+          remainingChances = 3;
+          updateGameInfo();
+          nextChallengeButton.style.display = "inline-block";
+        }
+
+        function handleGameLoss() {
+          clearTimer();
+          remainingChances--;
+          updateGameInfo();
+          
+          if (remainingChances <= 0) {
+            // 3次机会用完，显示段位评价
+            showRank();
+            nextChallengeButton.style.display = "none";
+          } else {
+            statusElement.textContent = `您输了！还有 ${remainingChances} 次机会`;
+            nextChallengeButton.style.display = "inline-block";
+          }
+        }
+
+        function showRank() {
+          rankDisplayElement.style.display = "block";
+          rankDisplayElement.innerHTML = `您的段位：${currentDifficulty} 段，请前往 <a href="https://www.umu.cn/course/index#/groups/7187322/sessions/57775916/view" target="_blank" rel="noopener noreferrer">UMU 平台</a> 完成活动1问卷`;
+          statusElement.textContent = "挑战结束！";
+        }
+
+        function formatDifficultyLabel(level) {
+          const safeLevel = Math.max(0, level);
+          const emoji = safeLevel === 0 ? "🌱" : "⭐".repeat(safeLevel);
+          return `${emoji}（段位 ${safeLevel}）`;
+        }
+
+        function updateGameInfo() {
+          currentDifficultyElement.textContent = formatDifficultyLabel(
+            currentDifficulty
+          );
+          // 使用红心 emoji 显示剩余机会，更直观有趣
+          remainingChancesElement.textContent = "❤️".repeat(
+            Math.max(0, remainingChances)
+          );
+        }
+
+        // 记录 AI 每一步思考时间到右侧面板
+        function logAiMoveTime(gameIdx, moveIdx, difficulty, elapsedSeconds) {
+          if (!logPanelElement || gameIdx <= 0) return;
+          const entry = document.createElement("div");
+          entry.className = "log-entry";
+          const difficultyLabel = formatDifficultyLabel(difficulty);
+          // 以 5 秒为基准生成长度条，最长不超过 100%
+          const maxSeconds = 0.5;
+          const clamped = Math.min(parseFloat(elapsedSeconds) || 0, maxSeconds);
+          const percent = (clamped / maxSeconds) * 100;
+          entry.innerHTML = `
+            <div class="entry-body">${difficultyLabel}</div>
+            <div class="entry-time">⏱ ${elapsedSeconds} 秒</div>
+            <div class="entry-bar-wrapper">
+              <div class="entry-bar" style="width: ${percent}%;"></div>
+            </div>
+          `;
+          logPanelElement.appendChild(entry);
+          logPanelElement.scrollTop = logPanelElement.scrollHeight;
+        }
+
+        // 每一局开始时添加一个小标题
+        function addGameHeader(gameIdx) {
+          if (!logPanelElement || gameIdx <= 0) return;
+          const header = document.createElement("div");
+          header.className = "log-game-header";
+          header.textContent = `第 ${gameIdx} 局`;
+          logPanelElement.appendChild(header);
+        }
+
+        function checkGameEnd() {
+          const winner = checkWin(board);
+          if (winner) {
+            clearTimer();
+            if (winner === "X") {
+              handleGameWin();
+            } else {
+              handleGameLoss();
+            }
+            gameActive = false;
+            highlightWinningCells(winner);
+            disableAllCells();
+            return true;
+          }
+          if (checkDraw(board)) {
+            clearTimer();
+            // 平局算作失败：本活动中，平局也算未能战胜 AI，会扣一次机会
+            handleGameLoss();
+            // 如果还有机会，用更明确的平局提示文案
+            if (remainingChances > 0) {
+              statusElement.textContent = `平局了！还有 ${remainingChances} 次机会`;
+            }
+            gameActive = false;
+            disableAllCells();
+            return true;
+          }
+          return false;
+        }
+
+        function disableAllCells() {
+          // 游戏结束时禁用所有单元格
+          document.querySelectorAll(".cell").forEach((cell) => {
+            cell.classList.add("disabled");
+          });
+        }
+
+        function enableAllCells() {
+          // 重新开始时启用所有单元格
+          document.querySelectorAll(".cell").forEach((cell) => {
+            cell.classList.remove("disabled");
+          });
+        }
+
+        function highlightWinningCells(winner) {
+          // 找到获胜组合（复用checkWin的逻辑）
+          const winningCondition = findWinningCondition(winner);
+          if (winningCondition) {
+            const [a, b, c] = winningCondition;
+            document.querySelector(
+              `[data-index="${a}"]`
+            ).style.backgroundColor = "#c6f6d5";
+            document.querySelector(
+              `[data-index="${b}"]`
+            ).style.backgroundColor = "#c6f6d5";
+            document.querySelector(
+              `[data-index="${c}"]`
+            ).style.backgroundColor = "#c6f6d5";
+          }
+        }
+
+        function findWinningCondition(winner) {
+          // 辅助函数：找到获胜的组合
+          for (let condition of winningConditions) {
+            const [a, b, c] = condition;
+            if (
+              board[a] === winner &&
+              board[a] === board[b] &&
+              board[a] === board[c]
+            ) {
+              return condition;
+            }
+          }
+          return null;
+        }
+
+        function minimax(currentBoard, depth, isMaximizing, maxDepth) {
+          const winner = checkWin(currentBoard);
+          if (winner === "O") return 10 - depth;
+          if (winner === "X") return depth - 10;
+          if (checkDraw(currentBoard) || depth >= maxDepth) return 0;
+
+          if (isMaximizing) {
+            let bestScore = -Infinity;
+            for (let i = 0; i < 9; i++) {
+              if (currentBoard[i] === "") {
+                currentBoard[i] = "O";
+                const score = minimax(currentBoard, depth + 1, false, maxDepth);
+                currentBoard[i] = "";
+                bestScore = Math.max(score, bestScore);
+              }
+            }
+            return bestScore;
+          } else {
+            let bestScore = Infinity;
+            for (let i = 0; i < 9; i++) {
+              if (currentBoard[i] === "") {
+                currentBoard[i] = "X";
+                const score = minimax(currentBoard, depth + 1, true, maxDepth);
+                currentBoard[i] = "";
+                bestScore = Math.min(score, bestScore);
+              }
+            }
+            return bestScore;
+          }
+        }
+
+        function aiMove() {
+          if (!gameActive) return;
+
+          // 使用当前段位
+          let maxDepth = currentDifficulty;
+          if (isNaN(maxDepth) || maxDepth < 0) maxDepth = 0;
+          if (maxDepth > 5) maxDepth = 5;
+
+          let bestMove = -1;
+          if (maxDepth === 0) {
+            // 深度为0：随机选择一个空位
+            const emptyCells = [];
+            for (let i = 0; i < 9; i++) {
+              if (board[i] === "") {
+                emptyCells.push(i);
+              }
+            }
+            if (emptyCells.length > 0) {
+              // 随机选择一个空位
+              const randomIndex = Math.floor(Math.random() * emptyCells.length);
+              bestMove = emptyCells[randomIndex];
+            }
+          } else {
+            // 深度大于0：使用minimax算法前先模拟计算负载
+            simulateComputation(maxDepth);
+
+            let bestScore = -Infinity;
+            let moves = [];
+
+            // 收集所有空位
+            for (let i = 0; i < 9; i++) {
+              if (board[i] === "") {
+                moves.push(i);
+              }
+            }
+
+            // 随机打乱顺序以增加随机性（特别是在低段位时）
+            shuffleArray(moves);
+
+            // 寻找最佳移动
+            for (let i of moves) {
+              board[i] = "O";
+              const score = minimax(board, 0, false, maxDepth);
+              board[i] = "";
+              if (score > bestScore) {
+                bestScore = score;
+                bestMove = i;
+              }
+            }
+          }
+
+          // 如果没有找到最佳移动（理论上不会发生），则选择第一个空位
+          if (bestMove === -1) {
+            for (let i = 0; i < 9; i++) {
+              if (board[i] === "") {
+                bestMove = i;
+                break;
+              }
+            }
+          }
+
+          // 执行AI移动并绘制棋子
+          if (bestMove !== -1) {
+            makeMove(bestMove, "O");
+          }
+
+          // 检查游戏是否因AI落子而结束
+          if (!checkGameEnd()) {
+            currentPlayer = "X";
+            statusElement.textContent = "您的回合";
+            startTimer(); // 玩家回合开始倒计时
+          }
+        }
+
+        // 辅助函数：随机打乱数组
+        function shuffleArray(array) {
+          for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+          }
+        }
+
+        function nextChallenge() {
+          board = ["", "", "", "", "", "", "", "", ""];
+          currentPlayer = "X";
+          gameActive = true;
+          aiThinking = false;
+          clearTimer();
+
+          statusElement.textContent = "您的回合";
+          rankDisplayElement.style.display = "none";
+          // Clear the thinking time display
+          const thinkingTimeElement = document.getElementById("thinking-time");
+          thinkingTimeElement.textContent = "";
+          thinkingTimeElement.classList.remove("thinking-active");
+          thinkingTimeElement.style.display = "none";
+          enableAllCells();
+          document.querySelectorAll(".cell").forEach((cell) => {
+            cell.textContent = "";
+            cell.classList.remove("x", "o");
+            cell.style.backgroundColor = "";
+          });
+          
+          nextChallengeButton.style.display = "none";
+          startTimer(); // 开始倒计时
+
+          // 新的一局，步数从 0 开始计数并在右侧添加标题
+          gameIndex++;
+          moveNumber = 0;
+          addGameHeader(gameIndex);
+        }
+
+        function startGame() {
+          if (gameStarted) return;
+          gameStarted = true;
+          gameActive = true;
+          statusElement.textContent = "您的回合";
+          startButton.style.display = "none";
+          startTimer();
+
+          // 第一次开始游戏，视为第 1 局
+          gameIndex = 1;
+          moveNumber = 0;
+          addGameHeader(gameIndex);
+        }
+
+         // 事件监听
+        boardElement.addEventListener("click", handleCellClick);
+        startButton.addEventListener("click", startGame);
+        nextChallengeButton.addEventListener("click", nextChallenge);
+        
+        // 初始化游戏信息显示（不立即开始倒计时，等待玩家点击“开始挑战”）
+        updateGameInfo();
+      });
+    </script>
+  </body>
+</html>
