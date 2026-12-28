@@ -56,10 +56,11 @@ button{font-family:inherit}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* ---------- 棋盘 ---------- */
-.board{display:grid;grid-template-columns:repeat(3,1fr);background:#1d3155;
-  border-radius:10px;padding:4px;gap:4px;user-select:none}
+.board{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);background:#1d3155;
+  border-radius:10px;padding:4px;gap:4px;user-select:none;box-sizing:border-box}
 .board .cell{background:#0b1426;border-radius:6px;display:flex;align-items:center;
-  justify-content:center;font-weight:800;line-height:1;color:var(--text);transition:.12s}
+  justify-content:center;font-weight:800;line-height:1;color:var(--text);transition:.12s;
+  min-width:0;min-height:0;overflow:hidden}
 .cell.x{color:var(--cyan);text-shadow:0 0 12px rgba(55,226,213,.45)}
 .cell.o{color:var(--gold);text-shadow:0 0 12px rgba(255,209,102,.4)}
 .cell.new{box-shadow:inset 0 0 0 2.5px var(--orange);background:#1a2440}
@@ -149,8 +150,10 @@ button{font-family:inherit}
 .grow{position:absolute;left:64px;right:64px;top:116px;bottom:44px;overflow:hidden}
 .gstep{position:absolute;inset:0}
 .gstep svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.gstep svg path{stroke:#2c4570;stroke-width:2;fill:none}
+.gstep svg path{stroke:#3f66a8;stroke-width:2;fill:none}
 .gb{position:absolute}
+.gdots{position:absolute;transform:translateX(-50%);font-size:36px;line-height:30px;color:#46659a;
+  font-weight:800;letter-spacing:.02em;white-space:nowrap}
 .gcap{position:absolute;left:0;right:0;top:456px;text-align:center;font-size:29px;color:var(--gold);
   font-weight:650;letter-spacing:.05em}
 
@@ -193,21 +196,28 @@ button{font-family:inherit}
 .pcard .pl{font-size:12px;color:var(--muted);font-weight:700;line-height:1}
 .pcard.sel{background:rgba(55,226,213,.12);border-color:var(--cyan)}
 .pcard.used{opacity:.2;pointer-events:none}
-#bTree{position:relative;width:640px;height:470px;flex:none}
-#bTree svg.bedges{position:absolute;inset:0;width:640px;height:470px;pointer-events:none}
-#bTree svg.bedges path{stroke:#2c4570;stroke-width:2;fill:none}
-.tslot{position:absolute;width:60px;height:60px;border-radius:10px;border:1.5px dashed #33507f;
-  display:flex;align-items:center;justify-content:center}
-.tslot .sl{font-size:15px;color:#33507f;font-weight:700}
-.tslot.filled{border-color:transparent;background:transparent}
-.tslot.filled .sl{position:absolute;top:-15px;left:2px;font-size:12px;color:var(--cyan);font-weight:800;z-index:2}
-.tslot.drop{border-color:var(--cyan);background:rgba(55,226,213,.1)}
-.tslot.drop.filled{border-color:var(--cyan);border-style:dashed}
-.tslot.shake{animation:shake .32s ease}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.drag-ghost{position:fixed;z-index:9999;width:60px;height:60px;pointer-events:none;
+#bTree{position:relative;flex:1;min-width:0;border:1.5px dashed #33507f;border-radius:14px;
+  background:rgba(8,16,30,.35);overflow:hidden;touch-action:none}
+#bTree svg.bedges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#bTree svg.bedges path{stroke:#5478ad;stroke-width:2.4;fill:none}
+#bTree svg.bedges path.tmp{stroke:var(--cyan);stroke-dasharray:6 5}
+.tnode{position:absolute;width:62px;user-select:none;touch-action:none;cursor:grab;z-index:2}
+.tnode .board{width:62px;height:62px;font-size:20px;gap:2px;padding:2px;border-radius:8px}
+.tnode .nlb{position:absolute;left:0;top:-17px;font-size:13px;font-weight:800;color:var(--cyan);
+  line-height:16px;pointer-events:none;letter-spacing:.02em}
+.tnode .conn{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:16px;height:16px;
+  border-radius:50%;background:var(--gold);border:2px solid #0b1426;cursor:crosshair;z-index:4;box-sizing:border-box}
+.tnode .conn:hover{box-shadow:0 0 0 4px rgba(255,209,102,.25)}
+.tnode .del{position:absolute;right:-8px;top:-11px;width:18px;height:18px;border-radius:50%;
+  background:#2a3b5c;color:#cfe0ff;font-size:13px;line-height:16px;text-align:center;cursor:pointer;
+  z-index:5;border:1px solid var(--line);font-weight:700}
+.tnode .del:hover{background:var(--red);color:#fff}
+.tnode.tgt .board{outline:2px solid var(--cyan);outline-offset:1px;box-shadow:0 0 14px rgba(55,226,213,.45)}
+.tnode.dragging{cursor:grabbing;z-index:6}
+.tnode.dragging .board{box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.drag-ghost{position:fixed;z-index:9999;width:56px;height:56px;pointer-events:none;
   transform:translate(-50%,-50%);opacity:.94;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))}
-.drag-ghost .board{width:60px;height:60px;font-size:22px;gap:2px;padding:2px;border-radius:8px}
+.drag-ghost .board{width:56px;height:56px;font-size:19px;gap:2px;padding:2px;border-radius:8px}
 
 /* ---------- 8 活动2 分析（棋盘C→E/F→I/J） ---------- */
 .s8{position:absolute;left:64px;right:64px;top:118px;bottom:46px;display:flex;align-items:center;gap:24px}
@@ -547,7 +557,7 @@ button{font-family:inherit}
               <div class="stat"><div class="k">当前段位</div><div class="v gold" id="gLevel">0 段</div></div>
               <div class="stat"><div class="k">剩余机会</div><div class="v" id="gChances">—</div></div>
               <div class="stat"><div class="k">AI 搜索局面数</div><div class="v" id="gNodes">—</div></div>
-              <div class="stat"><div class="k">AI 搜索用时</div><div class="v" id="gTime">—</div></div>
+              <div class="stat"><div class="k">AI 思考用时</div><div class="v" id="gTime">—</div></div>
             </div>
             <div class="g-chips"><span class="lb">段位</span><span id="gChips" class="row" style="gap:6px;flex-wrap:nowrap"></span></div>
             <div class="g-btns">
@@ -615,9 +625,9 @@ button{font-family:inherit}
       <div class="b-body">
         <div class="b-left">
           <div class="brief" style="font-size:21px">残局 <b>A</b>，先手 <b>X</b> 落子。</div>
-          <div class="brief" style="margin-top:10px;font-size:19px;color:var(--muted)">从棋盘库拖出棋盘，<br>放进对应的虚线格子。</div>
+          <div class="brief" style="margin-top:8px;font-size:18px;color:var(--muted);line-height:1.6">棋盘拖进构建区，<br>从棋盘下方的小圆点拉箭头，连到下一级。</div>
           <div class="prog-line"><span>已放置棋盘</span><b id="buildProg">1 / 11</b></div>
-          <div class="b-hint" id="buildHint">从左边棋盘库拖一个棋盘到虚线格子里。</div>
+          <div class="b-hint" id="buildHint">把棋盘拖进构建区开始。</div>
           <div class="row">
             <button class="act ghost" id="buildReset">重置</button>
             <button class="act" id="buildCheck">检查</button>
@@ -1103,11 +1113,12 @@ function aiWinAt(arr,who){
 function aiPick(arr,depth){
   nodeCount=0;
   const e=[]; arr.forEach((v,i)=>{ if(!v) e.push(i); });
-  const w=aiWinAt(arr,'O'); if(w>=0) return w;
+  if(depth<=0) return e[Math.floor(Math.random()*e.length)];
+  for(let i=e.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [e[i],e[j]]=[e[j],e[i]]; }
   let best=-Infinity, pick=e[0];
   for(const i of e){
     const t=arr.slice(); t[i]='O';
-    const sc=aiScore(t,'X',1,depth);
+    const sc=aiScore(t,'X',0,depth);
     if(sc>best){ best=sc; pick=i; }
   }
   return pick;
@@ -1115,7 +1126,7 @@ function aiPick(arr,depth){
 function aiScore(arr,turn,depthLeft,maxDepth){
   nodeCount++;
   const w=winLineOf(arr);
-  if(w) return w.who==='O'?100-depthLeft*2:depthLeft*2-100;
+  if(w) return w.who==='O'?100-depthLeft:depthLeft-100;
   if(arr.every(Boolean)) return 0;
   if(depthLeft>=maxDepth) return 0;
   const maxing=(turn==='O');
@@ -1129,9 +1140,17 @@ function aiScore(arr,turn,depthLeft,maxDepth){
   }
   return best;
 }
+// 与原版活动1一致：按段位模拟计算量（2^段位 × 200万次，上限 5000 万次），让思考时间随段位变化
+function simulateLoad(depth){
+  const iters=Math.min(Math.pow(2,depth)*2000000,50000000);
+  let r=0;
+  for(let i=0;i<iters;i++) r+=Math.random();
+  return r;
+}
+function fmtSec(ms){ return (ms/1000).toFixed(3)+' s'; }
 function addLog(level,nodes,ms,isRandom){
   const d=document.createElement('div');
-  d.textContent=(isRandom?'· ':'#'+G.round+' · ')+level+' 段 · 搜索 '+(isRandom?'0':nodes.toLocaleString())+' 个局面 · '+(isRandom?'0.00':ms.toFixed(2))+' ms';
+  d.textContent=(isRandom?'· ':'#'+G.round+' · ')+level+' 段 · '+(isRandom?'随机落子':'搜索 '+nodes.toLocaleString()+' 个局面')+' · '+fmtSec(ms);
   gLog.appendChild(d); gLog.scrollTop=gLog.scrollHeight;
 }
 gStartBtn.addEventListener('click',()=>{
@@ -1164,11 +1183,11 @@ gBoardEl.addEventListener('click',e=>{
     const isRand=(G.level===0);
     let pick;
     if(isRand){ nodeCount=0; pick=aiRandom(G.board); }
-    else{ pick=aiPick(G.board.slice(),G.level); }
+    else{ pick=aiPick(G.board.slice(),G.level); simulateLoad(G.level); }
     const ms=performance.now()-t0;
     G.board[pick]='O'; G.thinking=false;
     gNodes.textContent=isRand?'0':nodeCount.toLocaleString();
-    gTime.textContent=isRand?'0.00 ms':(ms<1?ms.toFixed(2):Math.round(ms))+' ms';
+    gTime.textContent=fmtSec(ms);
     addLog(G.level,nodeCount,ms,isRand);
     const w2=winLineOf(G.board);
     drawGameBoard(w2||null);
@@ -1193,9 +1212,22 @@ $$('.opts').forEach(box=>{
 (function buildGrowTree(){
   const wrap=$('#growTree'); if(!wrap) return;
   const NS='http://www.w3.org/2000/svg';
+  let mk=0;
   function addSvg(parent, lines){
+    const id='gm'+(++mk);
     const s=document.createElementNS(NS,'svg'); s.setAttribute('viewBox','0 0 1152 540');
-    lines.forEach(l=>{ const p=document.createElementNS(NS,'path'); p.setAttribute('d',l.d); s.appendChild(p); });
+    const defs=document.createElementNS(NS,'defs');
+    const m=document.createElementNS(NS,'marker');
+    m.setAttribute('id',id); m.setAttribute('viewBox','0 0 10 10');
+    m.setAttribute('refX','8'); m.setAttribute('refY','5');
+    m.setAttribute('markerWidth','6'); m.setAttribute('markerHeight','6'); m.setAttribute('orient','auto-start-reverse');
+    const pg=document.createElementNS(NS,'path'); pg.setAttribute('d','M0,0 L10,5 L0,10 z'); pg.setAttribute('fill','#3f66a8');
+    m.appendChild(pg); defs.appendChild(m); s.appendChild(defs);
+    lines.forEach(d=>{
+      const p=document.createElementNS(NS,'path'); p.setAttribute('d',d);
+      p.setAttribute('marker-end','url(#'+id+')');
+      s.appendChild(p);
+    });
     parent.appendChild(s);
   }
   function addBoard(parent, arr, size, cx, top){
@@ -1204,49 +1236,37 @@ $$('.opts').forEach(box=>{
     d.appendChild(makeMini(arr,size));
     parent.appendChild(d);
   }
-  // 第 0 层：空棋盘
-  addBoard($('#gr0'), Array(9).fill(''), 84, 576, 16);
-  // 第 1 层：X 的 3 种走法
-  const row1=[
-    {cx:180, arr:["X","","","","","","","",""]},
-    {cx:576, arr:["","","","","X","","","",""]},
-    {cx:972, arr:["","","","","","","","","X"]}
-  ];
-  addSvg($('#gr1'), [
-    {d:'M576,100 L180,186'}, {d:'M576,100 L576,186'}, {d:'M576,100 L972,186'}
-  ]);
-  row1.forEach(r=>addBoard($('#gr1'), r.arr, 70, r.cx, 186));
-  // 第 2 层：O 的应对
-  const oReplies=[
-    [
-      ["","O","O","","O","","","",""],
-      ["","O","","O","","","","",""],
-      ["","O","","","","","","O",""]
-    ],
-    [
-      ["O","","O","","X","","","",""],
-      ["O","","","","X","O","","",""],
-      ["","","O","","X","","O","",""]
-    ],
-    [
-      ["","","O","","","","","","X"],
-      ["","O","","","","","","","X"],
-      ["","O","","","O","","","","X"]
-    ]
-  ];
-  const lines2=[];
-  const boards2=[];
-  row1.forEach((r,ri)=>{
-    const pIdx=r.arr.indexOf('X');
-    [-78,0,78].forEach((dx,ci)=>{
-      const arr=oReplies[ri][ci].slice();
-      arr[pIdx]='X';
-      boards2.push({cx:r.cx+dx, arr});
-      lines2.push({d:'M'+r.cx+',256 L'+(r.cx+dx)+',356'});
-    });
+  // 第一步：空棋盘
+  const ROOT={size:80,cx:576,top:12};
+  addBoard($('#gr0'), Array(9).fill(''), ROOT.size, ROOT.cx, ROOT.top);
+  // 第二步：第一层 9 个分叉（X 的 9 种走法）
+  const L1={size:60,top:176};
+  const cells=[0,1,2,3,4,5,6,7,8];
+  const l1cxs=cells.map(i=>64+128*i);
+  addSvg($('#gr1'), cells.map(i=>'M576,'+(ROOT.top+ROOT.size+2)+' L'+l1cxs[i]+','+(L1.top-4)));
+  cells.forEach(i=>{
+    const arr=Array(9).fill(''); arr[i]='X';
+    addBoard($('#gr1'), arr, L1.size, l1cxs[i], L1.top);
   });
-  addSvg($('#gr2'), lines2);
-  boards2.forEach(b=>addBoard($('#gr2'), b.arr, 56, b.cx, 356));
+  // 第三步：第二层 8 个应对（中间分支展开，其余分支用省略号）
+  const L2={size:50,top:352};
+  const mid=4;
+  const pCx=l1cxs[mid];
+  const l2cxs=[];
+  for(let k=0;k<8;k++) l2cxs.push(pCx+(k-3.5)*98);
+  addSvg($('#gr2'), l2cxs.map(cx=>'M'+pCx+','+(L1.top+L1.size+2)+' L'+cx+','+(L2.top-4)));
+  const oCells=cells.filter(i=>i!==mid);
+  l2cxs.forEach((cx,k)=>{
+    const arr=Array(9).fill(''); arr[mid]='X'; arr[oCells[k]]='O';
+    addBoard($('#gr2'), arr, L2.size, cx, L2.top);
+  });
+  cells.forEach(i=>{
+    if(i===mid) return;
+    const d=document.createElement('div'); d.className='gdots';
+    d.style.left=l1cxs[i]+'px'; d.style.top=(L1.top+L1.size+8)+'px';
+    d.textContent='···';
+    $('#gr2').appendChild(d);
+  });
   const cap=document.createElement('div');
   cap.className='gcap'; cap.textContent='……（直到分出胜负）';
   $('#gr2').appendChild(cap);
@@ -1290,30 +1310,14 @@ $$('.opts').forEach(box=>{
 })();
 
 /* ================= 07 活动2：拖拽构建博弈树 ================= */
-const BT={placed:{}, selected:null, drag:null, dragging:null, ghost:null, moved:false};
-const B_SLOTS={A:[290,8],B:[50,122],C:[290,122],D:[530,122],E:[218,240],F:[362,240],G:[470,240],H:[576,240],I:[218,358],J:[362,358],K:[470,358]};
-const B_EDGES=[['A','B'],['A','C'],['A','D'],['C','E'],['C','F'],['D','G'],['D','H'],['E','I'],['F','J'],['G','K']];
+const BT={nodes:{}, parent:{}, drag:null, link:null, ghost:null, moved:false};
+const B_EXPECT={B:'A',C:'A',D:'A',E:'C',F:'C',G:'D',H:'D',I:'E',J:'F',K:'G'};
 const PAL_ORDER=['B','D','C','H','I','E','G','J','F','K'];
+const NODE_SIZE=62;
+const B_ZONE_DEFAULT='把棋盘拖进构建区；从棋盘下方的小圆点拉箭头，连到下一级。';
 (function initBuilder(){
-  const bTree=$('#bTree'), pal=$('#bPalette');
-  if(!bTree||!pal) return;
-  const NS='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(NS,'svg'); svg.setAttribute('class','bedges'); svg.setAttribute('viewBox','0 0 640 470');
-  B_EDGES.forEach(([p,c])=>{
-    const a=B_SLOTS[p], b=B_SLOTS[c];
-    svg.appendChild(svgEl('path',{d:'M'+(a[0]+30)+','+(a[1]+60)+' L'+(b[0]+30)+','+b[1]}));
-  });
-  bTree.appendChild(svg);
-  ['A','B','C','D','E','F','G','H','I','J','K'].forEach(id=>{
-    const s=document.createElement('div');
-    s.className='tslot'; s.dataset.slot=id;
-    s.style.left=B_SLOTS[id][0]+'px'; s.style.top=B_SLOTS[id][1]+'px';
-    s.innerHTML='<span class="sl">'+id+'</span>';
-    bTree.appendChild(s);
-  });
-  const a=document.querySelector('#bTree .tslot[data-slot="A"]');
-  a.classList.add('filled'); a.appendChild(makeMini(BOARDS.A,60));
-  BT.placed['A']='A';
+  const zone=$('#bTree'), pal=$('#bPalette');
+  if(!zone||!pal) return;
   PAL_ORDER.forEach(id=>{
     const c=document.createElement('div');
     c.className='pcard'; c.dataset.id=id;
@@ -1321,135 +1325,238 @@ const PAL_ORDER=['B','D','C','H','I','E','G','J','F','K'];
     const l=document.createElement('span'); l.className='pl'; l.textContent=id; c.appendChild(l);
     pal.appendChild(c);
   });
-  updateBuilder();
+  addNode('A', null, null);
 })();
+function zoneSize(){ const z=$('#bTree'); return {w:z.clientWidth, h:z.clientHeight}; }
+function addNode(id, x, y){
+  const z=$('#bTree'); if(!z||BT.nodes[id]) return;
+  const size=zoneSize();
+  const el=document.createElement('div');
+  el.className='tnode'; el.dataset.id=id;
+  el.innerHTML='<div class="nlb">'+id+'</div><div class="board"></div>'+
+    (id==='A'?'':'<div class="del">×</div>')+'<div class="conn"></div>';
+  fillBoard(el.querySelector('.board'),BOARDS[id],-1,null);
+  if(x===null||x===undefined) x=Math.round(size.w/2-NODE_SIZE/2);
+  if(y===null||y===undefined) y=8;
+  x=Math.max(4,Math.min(size.w-NODE_SIZE-4,x));
+  y=Math.max(18,Math.min(size.h-NODE_SIZE-12,y));
+  el.style.left=x+'px'; el.style.top=y+'px';
+  z.appendChild(el);
+  BT.nodes[id]={el,x,y};
+  if(id!=='A'){ BT.parent[id]=null; }
+  const card=document.querySelector('#bPalette .pcard[data-id="'+id+'"]');
+  if(card) card.classList.add('used');
+  drawEdges(); builderHint(''); updateBuilder();
+}
+function removeNode(id){
+  if(id==='A'||!BT.nodes[id]) return;
+  BT.nodes[id].el.remove();
+  delete BT.nodes[id];
+  delete BT.parent[id];
+  Object.keys(BT.parent).forEach(k=>{ if(BT.parent[k]===id) BT.parent[k]=null; });
+  const card=document.querySelector('#bPalette .pcard[data-id="'+id+'"]');
+  if(card) card.classList.remove('used');
+  drawEdges(); builderHint(''); updateBuilder();
+}
+function nodePoint(id, where){
+  const n=BT.nodes[id]; if(!n) return null;
+  return [n.x+NODE_SIZE/2, where==='bottom'?n.y+NODE_SIZE+2:n.y-2];
+}
+function drawEdges(tmp){
+  const z=$('#bTree'); if(!z) return;
+  let svg=z.querySelector('svg.bedges');
+  if(!svg){
+    svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','bedges');
+    const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+    const m=document.createElementNS('http://www.w3.org/2000/svg','marker');
+    m.setAttribute('id','barr'); m.setAttribute('viewBox','0 0 10 10');
+    m.setAttribute('refX','8'); m.setAttribute('refY','5');
+    m.setAttribute('markerWidth','6'); m.setAttribute('markerHeight','6');
+    m.setAttribute('orient','auto-start-reverse');
+    const pg=document.createElementNS('http://www.w3.org/2000/svg','path');
+    pg.setAttribute('d','M0,0 L10,5 L0,10 z'); pg.setAttribute('fill','#5478ad');
+    m.appendChild(pg); defs.appendChild(m); svg.appendChild(defs);
+    z.insertBefore(svg, z.firstChild);
+  }
+  Array.from(svg.querySelectorAll('path')).forEach(p=>p.remove());
+  Object.keys(BT.nodes).forEach(cid=>{
+    const pid=BT.parent[cid]; if(!pid||!BT.nodes[pid]) return;
+    const a=nodePoint(pid,'bottom'), b=nodePoint(cid,'top');
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d','M'+a[0]+','+a[1]+' L'+b[0]+','+b[1]);
+    p.setAttribute('marker-end','url(#barr)');
+    svg.appendChild(p);
+  });
+  if(tmp){
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('class','tmp');
+    p.setAttribute('d','M'+tmp[0]+','+tmp[1]+' L'+tmp[2]+','+tmp[3]);
+    svg.appendChild(p);
+  }
+}
 function builderHint(msg,color){
   const h=$('#buildHint'); if(!h) return;
   if(msg){ h.textContent=msg; h.style.color=color||'var(--gold)'; h.dataset.custom='1'; }
-  else{ h.dataset.custom=''; }
+  else{ h.textContent=B_ZONE_DEFAULT; h.style.color='var(--muted)'; h.dataset.custom=''; }
 }
 function updateBuilder(){
-  const n=Object.keys(BT.placed).length;
+  const n=Object.keys(BT.nodes).length;
   const p=$('#buildProg'); if(p) p.textContent=n+' / 11';
-  const h=$('#buildHint'); if(!h) return;
-  if(n>=11){
-    h.textContent='构建完成：11 个棋盘，10 条分支。可点「检查」。';
-    h.style.color='var(--green)'; h.dataset.custom='1';
-  }else if(h.dataset.custom!=='1'){
-    h.textContent='从左边棋盘库拖一个棋盘到虚线格子里。';
-    h.style.color='var(--gold)';
+  const h=$('#buildHint');
+  if(h&&h.dataset.custom!=='1'){
+    if(n>=11){ h.textContent='11 个棋盘都放好了。检查一下箭头，再点「检查」。'; h.style.color='var(--cyan)'; }
+    else{ h.textContent=B_ZONE_DEFAULT; h.style.color='var(--muted)'; }
   }
 }
-function flashSlot(id){
-  const s=document.querySelector('#bTree .tslot[data-slot="'+id+'"]');
-  if(!s) return;
-  s.classList.add('shake'); setTimeout(()=>s.classList.remove('shake'),360);
+function zonePoint(e){
+  const z=$('#bTree'), r=z.getBoundingClientRect();
+  const k=(r.width/z.offsetWidth)||1;
+  return {x:(e.clientX-r.left)/k, y:(e.clientY-r.top)/k,
+    inside:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
 }
-function placeBoard(id, slotId){
-  if(!id||!slotId||BT.placed[slotId]) return false;
-  if(slotId!==id||id==='A'){
-    builderHint('这个位置放的不是它，再想一想。'); flashSlot(slotId); return false;
-  }
-  BT.placed[slotId]=id;
-  const s=document.querySelector('#bTree .tslot[data-slot="'+slotId+'"]');
-  s.classList.add('filled');
-  s.innerHTML='<span class="sl">'+slotId+'</span>';
-  s.appendChild(makeMini(BOARDS[id],60));
-  const p=document.querySelector('#bPalette .pcard[data-id="'+id+'"]');
-  if(p) p.classList.add('used');
-  builderHint('');
-  updateBuilder();
-  return true;
-}
-function removeBoard(slotId){
-  if(slotId==='A'||!BT.placed[slotId]) return;
-  const id=BT.placed[slotId];
-  delete BT.placed[slotId];
-  const s=document.querySelector('#bTree .tslot[data-slot="'+slotId+'"]');
-  s.classList.remove('filled'); s.innerHTML='<span class="sl">'+slotId+'</span>';
-  const p=document.querySelector('#bPalette .pcard[data-id="'+id+'"]');
-  if(p) p.classList.remove('used');
-  builderHint(''); updateBuilder();
-}
-function slotFromPoint(x,y){
+function nodeFromPoint(x,y){
   const el=document.elementFromPoint(x,y);
-  const s=el&&el.closest?el.closest('.tslot'):null;
-  return s&&s.closest('#bTree')?s:null;
+  const n=el&&el.closest?el.closest('.tnode'):null;
+  return n&&n.closest('#bTree')?n:null;
+}
+function isAncestor(a,b){
+  let cur=b, guard=0;
+  while(cur&&guard++<20){ const p=BT.parent[cur]; if(p===a) return true; if(!p) return false; cur=p; }
+  return false;
 }
 (function builderEvents(){
-  const pal=$('#bPalette'), bTree=$('#bTree');
-  if(!pal||!bTree) return;
-  pal.addEventListener('pointerdown',e=>{
-    const card=e.target.closest('.pcard'); if(!card||!e.isPrimary) return;
-    e.preventDefault(); e.stopPropagation();
-    BT.drag={id:card.dataset.id, x:e.clientX, y:e.clientY, card, pid:e.pointerId};
-    BT.moved=false;
+  const pal=$('#bPalette'), zone=$('#bTree');
+  if(!pal||!zone) return;
+  document.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary) return;
+    if(!(e.target&&e.target.closest)) return;
+    const card=e.target.closest('#bPalette .pcard');
+    if(card){
+      e.preventDefault(); e.stopPropagation();
+      BT.drag={type:'new', id:card.dataset.id, sx:e.clientX, sy:e.clientY};
+      BT.moved=false; BT.ghost=null;
+      return;
+    }
+    const conn=e.target.closest('#bTree .tnode .conn');
+    if(conn){
+      e.preventDefault(); e.stopPropagation();
+      const id=conn.closest('.tnode').dataset.id;
+      BT.link={from:id, start:nodePoint(id,'bottom'), tgt:null};
+      return;
+    }
+    const del=e.target.closest('#bTree .tnode .del');
+    if(del){
+      e.preventDefault(); e.stopPropagation();
+      removeNode(del.closest('.tnode').dataset.id);
+      return;
+    }
+    const tnode=e.target.closest('#bTree .tnode');
+    if(tnode){
+      e.preventDefault(); e.stopPropagation();
+      const id=tnode.dataset.id, n=BT.nodes[id], zp=zonePoint(e);
+      BT.drag={type:'move', id, dx:zp.x-n.x, dy:zp.y-n.y, sx:e.clientX, sy:e.clientY};
+      BT.moved=false;
+      n.el.classList.add('dragging');
+      return;
+    }
   });
-  bTree.addEventListener('pointerdown',e=>{
-    const slot=e.target.closest('.tslot'); if(!slot) return;
-    e.stopPropagation();
-  });
-  bTree.addEventListener('click',e=>{
-    const slot=e.target.closest('.tslot'); if(!slot) return;
-    e.stopPropagation();
-    const sid=slot.dataset.slot;
-    if(BT.placed[sid]){ removeBoard(sid); return; }
-    if(BT.selected){ const id=BT.selected; BT.selected=null; clearSel(); placeBoard(id,sid); }
-  });
-  function clearSel(){
-    $$('#bPalette .pcard.sel').forEach(c=>c.classList.remove('sel'));
-  }
   document.addEventListener('pointermove',e=>{
-    if(!BT.drag) return;
-    const dx=e.clientX-BT.drag.x, dy=e.clientY-BT.drag.y;
-    if(!BT.moved && Math.hypot(dx,dy)>5){
-      BT.moved=true;
-      clearSel(); BT.selected=null;
-      const g=document.createElement('div'); g.className='drag-ghost';
-      g.appendChild(makeMini(BOARDS[BT.drag.id],60));
-      document.body.appendChild(g); BT.ghost=g;
-      $$('#bTree .tslot.drop').forEach(s=>s.classList.remove('drop'));
+    if(BT.drag){
+      const d=BT.drag, dist=Math.hypot(e.clientX-d.sx, e.clientY-d.sy);
+      if(d.type==='new'){
+        if(!BT.moved&&dist<5) return;
+        BT.moved=true;
+        if(!BT.ghost){
+          const g=document.createElement('div'); g.className='drag-ghost';
+          g.appendChild(makeMini(BOARDS[d.id],56));
+          document.body.appendChild(g); BT.ghost=g;
+        }
+        BT.ghost.style.left=e.clientX+'px'; BT.ghost.style.top=e.clientY+'px';
+        const over=zonePoint(e).inside;
+        zone.style.borderColor=over?'var(--cyan)':'#33507f';
+        zone.style.background=over?'rgba(55,226,213,.06)':'rgba(8,16,30,.35)';
+      }else if(d.type==='move'){
+        BT.moved=true;
+        const zp=zonePoint(e), n=BT.nodes[d.id], size=zoneSize();
+        n.x=Math.max(4,Math.min(size.w-NODE_SIZE-4, zp.x-d.dx));
+        n.y=Math.max(18,Math.min(size.h-NODE_SIZE-12, zp.y-d.dy));
+        n.el.style.left=n.x+'px'; n.el.style.top=n.y+'px';
+        drawEdges();
+      }
+      return;
     }
-    if(BT.moved&&BT.ghost){
-      BT.ghost.style.left=e.clientX+'px'; BT.ghost.style.top=e.clientY+'px';
-      const slot=slotFromPoint(e.clientX,e.clientY);
-      $$('#bTree .tslot.drop').forEach(s=>{ if(s!==slot) s.classList.remove('drop'); });
-      if(slot&&!BT.placed[slot.dataset.slot]) slot.classList.add('drop');
+    if(BT.link){
+      const zp=zonePoint(e);
+      const tgtEl=nodeFromPoint(e.clientX,e.clientY);
+      const tgtId=tgtEl?tgtEl.dataset.id:null;
+      const valid=tgtId&&tgtId!==BT.link.from&&!isAncestor(tgtId,BT.link.from);
+      BT.link.tgt=valid?tgtId:null;
+      $$('#bTree .tnode.tgt').forEach(n=>n.classList.remove('tgt'));
+      if(valid) BT.nodes[tgtId].el.classList.add('tgt');
+      drawEdges([BT.link.start[0],BT.link.start[1],zp.x,zp.y]);
     }
   });
-  function endDrag(e){
-    if(!BT.drag) return;
-    const d=BT.drag; BT.drag=null;
-    if(BT.ghost){ BT.ghost.remove(); BT.ghost=null; }
-    $$('#bTree .tslot.drop').forEach(s=>s.classList.remove('drop'));
-    if(BT.moved){
-      const slot=slotFromPoint(e.clientX,e.clientY);
-      if(slot) placeBoard(d.id, slot.dataset.slot);
-    }else{
-      if(BT.selected===d.id){ BT.selected=null; }
-      else{ BT.selected=d.id; clearSel(); d.card.classList.add('sel'); }
+  function endAll(e){
+    if(BT.drag){
+      const d=BT.drag; BT.drag=null;
+      if(d.type==='move'){
+        const n=BT.nodes[d.id]; if(n) n.el.classList.remove('dragging');
+      }else if(d.type==='new'){
+        if(BT.ghost){ BT.ghost.remove(); BT.ghost=null; }
+        zone.style.borderColor='#33507f'; zone.style.background='rgba(8,16,30,.35)';
+        if(BT.moved){
+          const zp=zonePoint(e);
+          if(zp.inside){
+            if(BT.nodes[d.id]){ builderHint('棋盘 '+d.id+' 已经在构建区里了。'); }
+            else addNode(d.id, zp.x-NODE_SIZE/2, zp.y-NODE_SIZE/2-4);
+          }
+        }
+      }
+      BT.moved=false;
+      return;
     }
-    BT.moved=false;
+    if(BT.link){
+      const L=BT.link; BT.link=null;
+      $$('#bTree .tnode.tgt').forEach(n=>n.classList.remove('tgt'));
+      const tgtEl=nodeFromPoint(e.clientX,e.clientY);
+      const tgtId=tgtEl?tgtEl.dataset.id:null;
+      if(tgtId && tgtId!==L.from && !isAncestor(tgtId,L.from)){
+        BT.parent[tgtId]=L.from;
+        drawEdges(); updateBuilder();
+        builderHint('已连线：'+L.from+' → '+tgtId,'var(--cyan)');
+      }else if(tgtId && tgtId!==L.from){
+        builderHint('这样会绕回自己，箭头不能连成圈。','var(--red)');
+        drawEdges();
+      }else{
+        drawEdges();
+      }
+    }
   }
-  document.addEventListener('pointerup',endDrag);
+  document.addEventListener('pointerup',endAll);
   document.addEventListener('pointercancel',()=>{
-    if(BT.ghost){ BT.ghost.remove(); BT.ghost=null; }
-    $$('#bTree .tslot.drop').forEach(s=>s.classList.remove('drop'));
-    BT.drag=null; BT.moved=false;
+    if(BT.drag&&BT.drag.type==='new'&&BT.ghost){ BT.ghost.remove(); BT.ghost=null; }
+    if(BT.drag&&BT.drag.type==='move'){ const n=BT.nodes[BT.drag.id]; if(n) n.el.classList.remove('dragging'); }
+    if(BT.link){ drawEdges(); $$('#bTree .tnode.tgt').forEach(n=>n.classList.remove('tgt')); }
+    zone.style.borderColor='#33507f'; zone.style.background='rgba(8,16,30,.35)';
+    BT.drag=null; BT.link=null; BT.moved=false;
   });
   $('#buildReset').addEventListener('click',()=>{
-    Object.keys(BT.placed).forEach(id=>{ if(id!=='A') removeBoard(id); });
-    BT.selected=null; clearSel();
+    Object.keys(BT.nodes).forEach(id=>{ if(id!=='A') removeNode(id); });
+    const a=BT.nodes['A'], size=zoneSize();
+    if(a){ a.x=Math.round(size.w/2-NODE_SIZE/2); a.y=8; a.el.style.left=a.x+'px'; a.el.style.top=a.y+'px'; }
     $$('#bPalette .pcard').forEach(c=>c.classList.remove('used'));
-    builderHint(''); updateBuilder();
+    drawEdges(); BT.parent={}; builderHint(''); updateBuilder();
   });
   $('#buildCheck').addEventListener('click',()=>{
-    const n=Object.keys(BT.placed).length;
-    if(n>=11){
-      builderHint('全部正确：这就是残局 A 的整棵博弈树。','var(--green)');
-    }else{
-      builderHint('还没放完：还差 '+(11-n)+' 个棋盘。');
-    }
+    const placed=Object.keys(BT.nodes);
+    const missing=PAL_ORDER.filter(id=>!BT.nodes[id]);
+    if(missing.length){ builderHint('还差 '+missing.length+' 个棋盘没放进构建区。'); return; }
+    const noLink=placed.filter(id=>id!=='A'&&!BT.parent[id]);
+    if(noLink.length){ builderHint('还有 '+noLink.length+' 个棋盘没连箭头。'); return; }
+    const wrong=placed.filter(id=>id!=='A'&&BT.parent[id]!==B_EXPECT[id]);
+    if(wrong.length){ builderHint('有 '+wrong.length+' 个棋盘连错了，再检查一下它和上一级的关系。','var(--red)'); return; }
+    builderHint('全部正确：11 个棋盘，10 条分支。这就是残局 A 的整棵博弈树！','var(--green)');
   });
 })();
 
